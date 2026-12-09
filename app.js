@@ -80,8 +80,15 @@ function parseRoute(hash) {
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 
 /* ---------- cards ---------- */
+function photoOf(d) { return (typeof PHOTOS !== "undefined" && d && PHOTOS[d.id]) || null; }
+function photoCredit(d) {
+  const ph = photoOf(d); if (!ph) return "";
+  return `<p class="photo-credit">Photo: <a href="${esc(ph[1])}" target="_blank" rel="noopener">${esc(ph[3] || "Wikimedia Commons")}</a>, ${esc(ph[2])}, via Wikimedia Commons</p>`;
+}
 function deviceArt(d) {
   if (!d) return "";
+  const ph = photoOf(d);
+  if (ph) return `<span class="art art-photo"><img src="${esc(ph[0])}" alt="${esc(d.name)}" loading="lazy" onerror="this.parentElement.outerHTML=window.__artFallback('${esc(d.id)}')"></span>`;
   const cat = d.category || "mobile";
   const cols = ["#2b2b2b","#5b6b7a","#7a5b4f","#4f6b5b","#6b5b7a","#8a8a8a","#3a4a6b","#7a3a3a"];
   let h = 0; for (const c of String(d.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -95,6 +102,7 @@ function deviceArt(d) {
     : `<rect x="52" y="6" width="42" height="94" rx="9" fill="${col}"/><circle cx="64" cy="20" r="5" fill="#111"/><circle cx="64" cy="34" r="5" fill="#111"/><circle cx="78" cy="20" r="3" fill="#ddd"/><rect x="24" y="10" width="42" height="94" rx="9" fill="#111"/><rect x="28" y="15" width="34" height="80" rx="6" fill="${col}"/><rect x="28" y="15" width="34" height="80" rx="6" fill="url(#g${h % 3})"/><circle cx="45" cy="21" r="2" fill="#111"/>`;
   return `<span class="art art-${cat}" role="img" aria-label="${esc(d.name)}"><svg viewBox="0 0 120 108"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>${shape}</svg></span>`;
 }
+window.__artFallback = (id) => { const d = byId(id); if (!d) return ""; const keep = (typeof PHOTOS !== "undefined") ? PHOTOS[id] : null; if (keep) delete PHOTOS[id]; const html = deviceArt(d); if (keep) PHOTOS[id] = keep; return html; };
 function cardHtml(d) {
   const sel = state.selected.includes(d.id);
   const keys = ["Year", "Display", "Processor", "CPU", "GPU", "RAM", "Storage", "Camera", "Battery"]
@@ -291,6 +299,7 @@ function pageDevice(app, id) {
       <h2 class="page-title">${esc(d.name)}</h2><div class="price big">${fmt(d.price)}</div></div>
       <button type="button" data-add="${esc(d.id)}" class="add-btn ${sel ? "selected" : ""}">${sel ? "✓ Added" : "Add to compare"}</button>
     </div>
+    ${photoOf(d) ? `<div class="device-photo">${deviceArt(d)}${photoCredit(d)}</div>` : ""}
     ${isReviewPhone(d) ? `<p class="review-actions"><a href="#/review/${encodeURIComponent(d.id)}">Read the ${esc(d.name)} review</a></p>` : ""}
     ${specTable([d], false)}
   </div>`;

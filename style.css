@@ -249,7 +249,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 .review-btn{display:inline-block;margin-top:6px;background:#111;color:#fff !important;text-decoration:none;font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px}
 .more-menu{grid-template-columns:1fr !important;min-width:170px}
 .more-cat{display:none !important}
-@media(max-width:640px){.navbar{overflow:hidden}.nav-links{overflow:hidden;flex-wrap:nowrap}.nav-cat{display:none !important}.more-cat{display:block !important}.more-menu{left:8px;right:8px;width:auto}}
+@media(max-width:640px){.navbar{overflow:visible}.nav-links{overflow:visible;flex-wrap:nowrap}.nav-cat{display:none !important}.more-cat{display:block !important}.more-menu{left:8px;right:8px;width:auto}}
 
 /* Designed device illustrations (no photos) */
 .art{display:flex;flex-direction:column;align-items:center;gap:2px;background:#f5f5f5;border:1px solid #e2e2e2;border-radius:12px;padding:8px 6px 6px;margin-bottom:8px}
@@ -267,3 +267,15 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 .card-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .card-info button{margin-top:6px;align-self:flex-start;padding:6px 14px}
 .match-devs .art{flex:0 0 auto}
+
+/* Real exact-model photos (Wikimedia Commons, free licences) */
+.art-photo{padding:4px;background:#fff}
+.art-photo img{width:82px;height:78px;object-fit:contain;display:block}
+.match-devs .art-photo img{width:96px;height:84px}
+.device-photo{max-width:320px;margin:10px 0}
+.device-photo .art-photo img{width:100%;height:240px}
+.photo-credit{font-size:.68rem;color:#777;margin:4px 0 0}
+.photo-credit a{color:#555}
+/* Dropdowns must open on tap: never clip the menu */
+.navbar{overflow:visible}
+.drop-menu{z-index:200}

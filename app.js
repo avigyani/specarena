@@ -186,6 +186,7 @@ function pageHome(app) {
     <section><h2 class="section-title">Latest devices</h2>
       <div class="cards">${latest.map(cardHtml).join("")}</div>
     </section>
+    <section class="faq"><h2 class="section-title">FAQ</h2><details><summary>What can I compare on SpecArena?</summary><p>Mobiles, tablets, laptops and PCs — full specifications and prices, side by side.</p></details><details><summary>Are the prices exact?</summary><p>Prices are approximate launch or typical India prices. Check the seller for the current price before buying.</p></details><details><summary>How do I compare two devices?</summary><p>Open a device and tap Add to compare, or open a popular comparison on the home page.</p></details><details><summary>Is SpecArena free to use?</summary><p>Yes. SpecArena is free and needs no account.</p></details></section>
   </div>`;
   app.querySelectorAll("[data-match]").forEach((c) => c.addEventListener("click", () => {
     state.selected = c.dataset.match.split(",").filter((id) => byId(id));

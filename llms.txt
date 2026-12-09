@@ -1,0 +1,15 @@
+# SpecArena
+
+> SpecArena compares mobiles, tablets, laptops and PCs side by side with full specifications and approximate India prices.
+
+- Home: https://avigyani.com/specarena/
+- Mobiles: https://avigyani.com/specarena/#/category/mobile
+- Tablets: https://avigyani.com/specarena/#/category/tablet
+- Laptops: https://avigyani.com/specarena/#/category/laptop
+- PCs: https://avigyani.com/specarena/#/category/pc
+- Compare: https://avigyani.com/specarena/#/compare
+- FAQ: https://avigyani.com/specarena/faq.html
+- Privacy Policy: https://avigyani.com/specarena/privacy.html
+- Refund Policy: https://avigyani.com/specarena/refund.html
+
+Prices are approximate launch or typical India prices. SpecArena is free and needs no account.

@@ -179,3 +179,18 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
   .popular-grid{grid-template-columns:repeat(3,1fr)}
   .page,.hero-inner{max-width:1240px}
 }
+
+/* ---------- Footer / FAQ ---------- */
+.site-footer{background:#111;color:#fff;margin-top:40px}
+.footer-inner{max-width:1100px;margin:0 auto;padding:30px 16px 96px;text-align:center}
+.footer-logo{color:#fff;text-decoration:none;font-size:1.4rem;font-weight:800}
+.footer-logo span{color:#bbb}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:16px}
+.footer-links a{color:#eee;text-decoration:none;font-size:.95rem}
+.footer-links a:hover{text-decoration:underline}
+.footer-copy{color:#bbb;margin:18px 0 0;font-size:.9rem}
+.site-footer .credits{color:#999;padding:8px 0 0}
+.faq{margin-top:30px}
+.faq details{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:9px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--muted);line-height:1.55;margin:9px 0 2px}

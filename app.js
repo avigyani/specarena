@@ -73,6 +73,8 @@ function parseRoute(hash) {
   if (parts[0] === "compare") return { page: "compare", ids: parts[1] ? parts[1].split(",").filter(Boolean) : [] };
   if (parts[0] === "reviews") return { page: "reviews" };
   if (parts[0] === "review" && parts[1]) return { page: "review", id: parts[1] };
+  if (parts[0] === "about") return { page: "about" };
+  if (parts[0] === "contact") return { page: "contact" };
   return { page: "home" };
 }
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
@@ -261,7 +263,7 @@ function pageBrand(app, brand) {
 function specTable(devices, withBest) {
   const groups = groupedKeys(devices);
   let html = `<div class="table-wrap"><table class="spec-table"><thead><tr><th></th>${devices.map((d) =>
-    `<th><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a><div class="price">${fmt(d.price)}</div>${isReviewPhone(d) ? `<div><a href="#/review/${encodeURIComponent(d.id)}">Review</a></div>` : ""}</th>`).join("")}</tr></thead><tbody>`;
+    `<th><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a><div class="price">${fmt(d.price)}</div>${isReviewPhone(d) ? `<div><a class="review-btn" href="#/review/${encodeURIComponent(d.id)}">Review</a></div>` : ""}</th>`).join("")}</tr></thead><tbody>`;
   for (const [title, keys] of groups) {
     html += `<tr class="group-row"><th colspan="${devices.length + 1}">${title}</th></tr>`;
     for (const k of keys) {
@@ -398,6 +400,17 @@ function pageReview(app, id) {
   </div>`;
 }
 
+function pageAbout(app) {
+  app.innerHTML = `<div class="page"><h2 class="page-title">About SpecArena</h2>
+    <p>SpecArena helps you compare mobiles, tablets, laptops and PCs side by side — full specifications, camera, battery and approximate India prices — and read phone reviews before you buy.</p>
+    <p>SpecArena is part of <a href="https://avigyani.com/">avigyani.com</a> and is free to use, with no account needed.</p>
+    <p class="review-actions"><a href="#/compare">Compare devices</a> · <a href="#/reviews">Phone reviews</a></p></div>`;
+}
+function pageContact(app) {
+  app.innerHTML = `<div class="page"><h2 class="page-title">Contact</h2>
+    <p>Email: <a href="mailto:nizampj23@gmail.com">nizampj23@gmail.com</a></p>
+    <p>More from us: <a href="https://avigyani.com/">avigyani.com</a></p></div>`;
+}
 function pageCompare(app, ids) {
   if (ids.length) state.selected = ids.filter((id) => byId(id)).slice(0, 3);
   const devices = state.selected.map(byId).filter(Boolean);
@@ -441,16 +454,19 @@ function pageCompare(app, ids) {
 function buildNavbar() {
   $("brands-menu").innerHTML = brands().map((b) =>
     `<a role="menuitem" href="#/brand/${encodeURIComponent(b)}">${esc(b)}</a>`).join("");
-  const dd = $("brands-dropdown"), btn = $("brands-btn");
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const open = dd.classList.toggle("open");
-    btn.setAttribute("aria-expanded", String(open));
+  [["brands-dropdown", "brands-btn", "brands-menu"], ["more-dropdown", "more-btn", "more-menu"]].forEach(([ddId, btnId, menuId]) => {
+    const dd = $(ddId), btn = $(btnId);
+    if (!dd || !btn) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = dd.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!dd.contains(e.target)) { dd.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+    });
+    $(menuId)?.addEventListener("click", () => dd.classList.remove("open"));
   });
-  document.addEventListener("click", (e) => {
-    if (!dd.contains(e.target)) { dd.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
-  });
-  $("brands-menu").addEventListener("click", () => dd.classList.remove("open"));
 }
 
 /* ---------- render ---------- */
@@ -458,7 +474,7 @@ function render() {
   const route = parseRoute(location.hash);
   const app = $("app");
   document.querySelectorAll(".nav-links > a").forEach((a) =>
-    a.classList.toggle("active", a.getAttribute("href") === location.hash ||
+    a.classList.toggle("active", (route.page === "home" && a.getAttribute("href") === "#/") || a.getAttribute("href") === location.hash ||
       (route.page === "category" && a.getAttribute("href") === "#/category/" + route.category) ||
       (route.page === "compare" && a.getAttribute("href") === "#/compare") ||
       ((route.page === "reviews" || route.page === "review") && a.getAttribute("href") === "#/reviews")));
@@ -468,6 +484,8 @@ function render() {
   else if (route.page === "compare") pageCompare(app, route.ids);
   else if (route.page === "reviews") pageReviews(app);
   else if (route.page === "review") pageReview(app, route.id);
+  else if (route.page === "about") pageAbout(app);
+  else if (route.page === "contact") pageContact(app);
   else pageHome(app);
   renderTray();
   window.scrollTo(0, 0);

@@ -245,3 +245,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 .review-page h3{font-size:1.05rem;margin:20px 0 6px}
 .review-actions{font-size:.88rem;margin:14px 0}
 .review-actions a{color:#111;font-weight:700}
+
+.review-btn{display:inline-block;margin-top:6px;background:#111;color:#fff !important;text-decoration:none;font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px}
+.more-menu{grid-template-columns:1fr !important;min-width:170px}
+@media(max-width:640px){.nav-links{overflow-x:auto;scrollbar-width:none}.nav-links::-webkit-scrollbar{display:none}.more-menu{left:auto;right:8px;width:max-content}}

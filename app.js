@@ -168,7 +168,7 @@ function bindControls(update) {
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
     if (!q) { box.hidden = true; return; }
-    const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,""))).slice(0, 30);
+    const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,""))).sort((a,b)=>(numFrom(b.specs.Year)||0)-(numFrom(a.specs.Year)||0)||b.price-a.price).slice(0, 30);
     box.innerHTML = hits.map((d) => `<button type="button" data-go="${d.id}">${esc(d.name)}</button>`).join("");
     box.hidden = !hits.length;
     box.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go("#/device/" + b.dataset.go)));
@@ -434,7 +434,7 @@ function pageCompare(app, ids) {
     input.addEventListener("input", () => {
       const q = input.value.trim().toLowerCase();
       if (!q) { box.hidden = true; return; }
-      const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,""))).slice(0, 30);
+      const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,""))).sort((a,b)=>(numFrom(b.specs.Year)||0)-(numFrom(a.specs.Year)||0)||b.price-a.price).slice(0, 30);
       box.innerHTML = hits.map((d) => `<button type="button" data-pick="${d.id}">${esc(d.name)}</button>`).join("");
       box.hidden = !hits.length;
       box.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => pick(byId(b.dataset.pick))));

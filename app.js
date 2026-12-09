@@ -10,14 +10,21 @@ const brands = () => [...new Set(DEVICES.map((d) => d.brand))].sort((a, b) => a.
 
 /* ---------- spec groups (GSMArena-style) ---------- */
 const GROUPS = [
-  ["General", ["Brand", "Model", "Category", "Year", "Price"]],
-  ["Display", ["Display"]],
-  ["Platform", ["Processor", "CPU", "GPU"]],
-  ["Memory", ["RAM", "Storage"]],
-  ["Camera", ["Camera"]],
-  ["Battery", ["Battery"]],
-  ["Body / Other", ["Use"]],
+  ["Network", ["Technology", "SIM"]],
+  ["Launch", ["Announced", "Year"]],
+  ["Body", ["Dimensions", "Weight", "Build", "Water resistance"]],
+  ["Display", ["Display", "Resolution", "Protection"]],
+  ["Platform", ["OS", "Processor", "CPU", "GPU"]],
+  ["Memory", ["Card slot", "RAM", "Storage"]],
+  ["Main Camera", ["Camera", "Main camera", "Video"]],
+  ["Selfie Camera", ["Selfie camera", "Selfie video"]],
+  ["Sound", ["Loudspeaker", "3.5mm jack"]],
+  ["Comms", ["WLAN", "Bluetooth", "Positioning", "NFC", "USB", "Ports"]],
+  ["Features", ["Sensors", "Keyboard"]],
+  ["Battery", ["Battery", "Charging"]],
+  ["Misc", ["Brand", "Model", "Category", "Colors", "Use", "Price"]],
 ];
+const SPEC_LABELS = { Display: "Type", Processor: "Chipset", Camera: "Modules", Battery: "Capacity", Year: "Year" };
 function specValue(d, key) {
   if (key === "Brand") return d.brand;
   if (key === "Model") return d.name;
@@ -34,8 +41,8 @@ function groupedKeys(devices) {
   ]).filter(([, ks]) => ks.length);
   const extra = [...present].filter((k) => !known.has(k));
   if (extra.length) {
-    const other = groups.find(([t]) => t === "Body / Other");
-    if (other) other[1].push(...extra); else groups.push(["Body / Other", extra]);
+    const other = groups.find(([t]) => t === "Misc");
+    if (other) other[1].push(...extra); else groups.push(["Misc", extra]);
   }
   return groups;
 }
@@ -253,7 +260,7 @@ function specTable(devices, withBest) {
     html += `<tr class="group-row"><th colspan="${devices.length + 1}">${title}</th></tr>`;
     for (const k of keys) {
       const flags = withBest && devices.length > 1 ? bestFlags(devices, k) : devices.map(() => false);
-      html += `<tr><th>${k}</th>${devices.map((d, i) =>
+      html += `<tr><th>${SPEC_LABELS[k] || k}</th>${devices.map((d, i) =>
         `<td class="${flags[i] ? "best" : ""}">${esc(specValue(d, k))}</td>`).join("")}</tr>`;
     }
   }

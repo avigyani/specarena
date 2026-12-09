@@ -83,14 +83,17 @@ function go(hash) { if (location.hash === hash) render(); else location.hash = h
 function deviceArt(d) {
   if (!d) return "";
   const cat = d.category || "mobile";
+  const cols = ["#2b2b2b","#5b6b7a","#7a5b4f","#4f6b5b","#6b5b7a","#8a8a8a","#3a4a6b","#7a3a3a"];
+  let h = 0; for (const c of String(d.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const col = cols[h % cols.length];
   const shape = cat === "laptop"
-    ? '<rect x="18" y="22" width="84" height="54" rx="5"/><path d="M10 84h100l6 10H4z"/>'
+    ? `<rect x="16" y="20" width="88" height="56" rx="5" fill="${col}"/><rect x="22" y="26" width="76" height="44" rx="3" fill="#e8e8e8"/><path d="M8 84h104l7 11H1z" fill="#222"/>`
     : cat === "pc"
-    ? '<rect x="14" y="20" width="66" height="48" rx="4"/><path d="M40 78h14M28 88h38"/><rect x="88" y="20" width="24" height="68" rx="4"/><circle cx="100" cy="34" r="3"/>'
+    ? `<rect x="10" y="18" width="68" height="50" rx="4" fill="#222"/><rect x="15" y="23" width="58" height="40" rx="2" fill="${col}"/><path d="M38 76h12M26 86h36" stroke="#222"/><rect x="86" y="16" width="26" height="72" rx="4" fill="${col}"/><circle cx="99" cy="30" r="3" fill="#fff"/>`
     : cat === "tablet"
-    ? '<rect x="30" y="12" width="60" height="84" rx="7"/><line x1="52" y1="88" x2="68" y2="88"/>'
-    : '<rect x="38" y="8" width="44" height="92" rx="9"/><circle cx="52" cy="24" r="4"/><circle cx="52" cy="38" r="4"/><line x1="54" y1="92" x2="66" y2="92"/>';
-  return `<span class="art art-${cat}" role="img" aria-label="${esc(d.name)}"><svg viewBox="0 0 120 108" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round">${shape}</svg><small>${esc(d.name)}</small></span>`;
+    ? `<rect x="24" y="10" width="62" height="88" rx="8" fill="${col}"/><rect x="30" y="16" width="50" height="70" rx="4" fill="#e8e8e8"/><rect x="52" y="18" width="56" height="80" rx="8" fill="#222" opacity=".18"/>`
+    : `<rect x="52" y="6" width="42" height="94" rx="9" fill="${col}"/><circle cx="64" cy="20" r="5" fill="#111"/><circle cx="64" cy="34" r="5" fill="#111"/><circle cx="78" cy="20" r="3" fill="#ddd"/><rect x="24" y="10" width="42" height="94" rx="9" fill="#111"/><rect x="28" y="15" width="34" height="80" rx="6" fill="${col}"/><rect x="28" y="15" width="34" height="80" rx="6" fill="url(#g${h % 3})"/><circle cx="45" cy="21" r="2" fill="#111"/>`;
+  return `<span class="art art-${cat}" role="img" aria-label="${esc(d.name)}"><svg viewBox="0 0 120 108"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>${shape}</svg></span>`;
 }
 function cardHtml(d) {
   const sel = state.selected.includes(d.id);
@@ -98,11 +101,11 @@ function cardHtml(d) {
     .filter((k) => d.specs && d.specs[k]).slice(0, 5);
   return `<article class="card" data-device="${esc(d.id)}">
     ${deviceArt(d)}
-    <div class="brand">${esc(d.brand)}</div>
+    <div class="card-info"><div class="brand">${esc(d.brand)}</div>
     <h3><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a></h3>
     <div class="price">${fmt(d.price)}</div>
     <ul>${keys.map((k) => `<li><span>${k}:</span> ${esc(d.specs[k])}</li>`).join("")}</ul>
-    <button type="button" data-add="${esc(d.id)}" class="${sel ? "selected" : ""}">${sel ? "✓ Added" : "Add to compare"}</button>
+    <button type="button" data-add="${esc(d.id)}" class="${sel ? "selected" : ""}">${sel ? "✓ Added" : "Add to compare"}</button></div>
   </article>`;
 }
 function bindCards(root) {

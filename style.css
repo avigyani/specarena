@@ -257,3 +257,13 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 .art small{font-size:.68rem;font-weight:700;color:#111;text-align:center;line-height:1.2;max-width:130px}
 .match-devs .art{margin:0;min-width:96px}
 .match-devs{align-items:center}
+
+/* GSMArena-style list rows: render left, name right */
+.cards{grid-template-columns:1fr !important;gap:8px}
+@media(min-width:900px){.cards{grid-template-columns:repeat(2,1fr) !important}}
+.card{flex-direction:row !important;align-items:center;gap:14px;padding:10px 14px}
+.card .art{flex:0 0 86px;margin:0;background:#fafafa}
+.card .art svg{width:78px;height:70px}
+.card-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.card-info button{margin-top:6px;align-self:flex-start;padding:6px 14px}
+.match-devs .art{flex:0 0 auto}

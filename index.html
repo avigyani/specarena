@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpecArena — Mobiles, Tablets, Laptops &amp; PCs Compared</title>
+<meta name="description" content="Compare mobiles, tablets, laptops and PC builds side by side: specs, RAM, storage, camera and approximate India prices. Pick up to 3 devices and see which is better.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>Spec<span>Arena</span></h1>
+      <p>Mobiles · Tablets · Laptops · PCs</p>
+    </div>
+    <figure class="hero-shot"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/IPhone_16_Pro_series.jpg?width=900" alt="Two flagship smartphones"></figure>
+  </div>
+</header>
+
+<main>
+  <section class="popular" aria-label="Popular comparisons">
+    <h2>Popular comparisons</h2>
+    <div class="popular-grid">
+      <button class="match" data-cat="mobile" data-a="iphone-17-pro-max" data-b="galaxy-s25-ultra">
+        <span class="match-devs"><img class="match-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/IPhone_16_Pro_series.jpg?width=500" alt="iPhone 17 Pro Max" loading="lazy"><em>VS</em><img class="match-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Samsung_Galaxy_S24_Ultra_and_Pen_with_grey_Background.jpg?width=500" alt="Galaxy S25 Ultra" loading="lazy"></span>
+        <strong>iPhone 17 Pro Max vs Galaxy S25 Ultra</strong>
+      </button>
+      <button class="match" data-cat="mobile" data-a="iphone-16" data-b="pixel-9">
+        <span class="match-devs"><img class="match-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Back_view_of_iPhone_16_Plus_Teal.jpg?width=500" alt="iPhone 16" loading="lazy"><em>VS</em><img class="match-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Pixel_9.jpg?width=500" alt="Pixel 9" loading="lazy"></span>
+        <strong>iPhone 16 vs Pixel 9</strong>
+      </button>
+      <button class="match" data-cat="mobile" data-a="oneplus-13" data-b="iqoo-13">
+        <span class="match-devs"><img class="match-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/OnePlus_13_back.jpg?width=500" alt="OnePlus 13" loading="lazy"><em>VS</em><span class="dev dev-phone grad-a"></span></span>
+        <strong>OnePlus 13 vs iQOO 13</strong>
+      </button>
+      <button class="match" data-cat="laptop" data-a="macbook-air-m3" data-b="hp-pavilion-15">
+        <span class="match-devs"><img class="match-photo wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/M2_Macbook_Air_Midnight_model_-_2.jpg?width=500" alt="MacBook Air" loading="lazy"><em>VS</em><span class="dev dev-laptop grad-c"></span></span>
+        <strong>MacBook Air M3 vs HP Pavilion 15</strong>
+      </button>
+      <button class="match" data-cat="tablet" data-a="apple-ipad-pro-13-m4" data-b="samsung-galaxy-tab-s11-ultra">
+        <span class="match-devs"><img class="match-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/IPad_Pro_13-inch_backside.jpg?width=500" alt="iPad Pro 13" loading="lazy"><em>VS</em><span class="dev dev-tablet grad-e"></span></span>
+        <strong>iPad Pro 13 (M4) vs Galaxy Tab S11 Ultra</strong>
+      </button>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Device category">
+    <button class="tab active" data-category="mobile">📱 Mobiles</button>
+    <button class="tab" data-category="tablet">📟 Tablets</button>
+    <button class="tab" data-category="laptop">💻 Laptops</button>
+    <button class="tab" data-category="pc">🖥️ PCs</button>
+  </nav>
+
+  <section class="controls" aria-label="Search and filters">
+    <input type="search" id="search" placeholder="Search by name or brand…" aria-label="Search devices">
+    <select id="budget" aria-label="Budget range">
+      <option value="all">All budgets</option>
+      <option value="0-20000">Under ₹20,000</option>
+      <option value="20000-50000">₹20,000 – ₹50,000</option>
+      <option value="50000-100000">₹50,000 – ₹1,00,000</option>
+      <option value="100000-9999999">Above ₹1,00,000</option>
+    </select>
+    <select id="sort" aria-label="Sort by price">
+      <option value="popular">Sort: Popular</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+    </select>
+  </section>
+  <section id="cards" class="cards" aria-label="Devices"></section>
+  <p id="empty" class="empty" hidden>No devices match.</p>
+
+  <section id="compare-section" class="compare" hidden>
+    <h2>Side-by-side comparison</h2>
+    <div class="table-wrap"><table id="compare-table"></table></div>
+  </section>
+</main>
+
+<div id="tray" class="tray" hidden>
+  <span id="tray-text"></span>
+  <button id="tray-compare">Compare</button>
+  <button id="tray-clear" class="ghost">Clear</button>
+</div>
+
+<!-- Photos: Wikimedia Commons — iPhone 16 Pro series by Jakub CA (CC BY); Samsung Galaxy S24 Ultra by SimonWaldherr; Back view of iPhone 16 Plus Teal by メイド理世; Pixel 9 by Miyako Fujimiya (CC0); OnePlus 13 back by Maksdroider (CC BY-SA 4.0); M2 Macbook Air Midnight by KKPCW/Kyu3 (CC BY-SA 4.0); iPad Pro 13-inch backside via Wikimedia Commons. -->
+<footer class="credits">Photos: Wikimedia Commons (CC BY / CC BY-SA / CC0)</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

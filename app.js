@@ -1,107 +1,320 @@
-const state = { category: "mobile", selected: [] }; // selected: device ids, max 3, same category
+const state = { selected: [] }; // device ids, max 3, same category
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => "₹" + n.toLocaleString("en-IN");
+const fmt = (n) => "₹" + Number(n).toLocaleString("en-IN");
 const byId = (id) => DEVICES.find((d) => d.id === id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CATS = { mobile: "Mobiles", tablet: "Tablets", laptop: "Laptops", pc: "PCs" };
+const CAT_ONE = { mobile: "Mobile", tablet: "Tablet", laptop: "Laptop", pc: "PC" };
+const brands = () => [...new Set(DEVICES.map((d) => d.brand))].sort((a, b) => a.localeCompare(b));
 
-function visibleDevices() {
-  const q = $("search").value.trim().toLowerCase();
-  const [lo, hi] = $("budget").value === "all" ? [0, Infinity] : $("budget").value.split("-").map(Number);
-  let list = DEVICES.filter((d) =>
-    d.category === state.category &&
-    d.price >= lo && d.price <= hi &&
-    (d.name + " " + d.brand).toLowerCase().includes(q));
-  if ($("sort").value === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
-  if ($("sort").value === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
-  return list;
+/* ---------- spec groups (GSMArena-style) ---------- */
+const GROUPS = [
+  ["General", ["Brand", "Model", "Category", "Year", "Price"]],
+  ["Display", ["Display"]],
+  ["Platform", ["Processor", "CPU", "GPU"]],
+  ["Memory", ["RAM", "Storage"]],
+  ["Camera", ["Camera"]],
+  ["Battery", ["Battery"]],
+  ["Body / Other", ["Use"]],
+];
+function specValue(d, key) {
+  if (key === "Brand") return d.brand;
+  if (key === "Model") return d.name;
+  if (key === "Category") return CAT_ONE[d.category] || d.category;
+  if (key === "Price") return fmt(d.price);
+  return (d.specs && d.specs[key]) || "—";
+}
+function groupedKeys(devices) {
+  const present = new Set(devices.flatMap((d) => Object.keys(d.specs || {})));
+  const known = new Set(GROUPS.flatMap(([, ks]) => ks));
+  const groups = GROUPS.map(([title, keys]) => [
+    title,
+    keys.filter((k) => ["Brand", "Model", "Category", "Price"].includes(k) || present.has(k)),
+  ]).filter(([, ks]) => ks.length);
+  const extra = [...present].filter((k) => !known.has(k));
+  if (extra.length) {
+    const other = groups.find(([t]) => t === "Body / Other");
+    if (other) other[1].push(...extra); else groups.push(["Body / Other", extra]);
+  }
+  return groups;
+}
+function numFrom(v) {
+  const m = String(v ?? "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+  return m ? parseFloat(m[1]) : null;
+}
+function bestFlags(devices, key) {
+  // returns array of booleans: which devices hold the better value
+  let vals = null, lower = false;
+  if (key === "Price") { vals = devices.map((d) => d.price); lower = true; }
+  else if (key === "RAM") vals = devices.map((d) => d.ram ?? numFrom(d.specs.RAM));
+  else if (key === "Storage") vals = devices.map((d) => d.storage ?? numFrom(d.specs.Storage));
+  else if (key === "Battery" || key === "Camera" || key === "Year") vals = devices.map((d) => numFrom(d.specs[key]));
+  if (!vals || vals.some((v) => v == null || isNaN(v))) return devices.map(() => false);
+  const best = lower ? Math.min(...vals) : Math.max(...vals);
+  if (vals.every((v) => v === best)) return devices.map(() => false);
+  return vals.map((v) => v === best);
 }
 
-function render() {
-  const list = visibleDevices();
-  $("empty").hidden = list.length > 0;
-  $("cards").innerHTML = list.map((d) => {
-    const sel = state.selected.includes(d.id);
-    const specs = Object.entries(d.specs).map(([k, v]) => `<li><span>${k}:</span> ${v}</li>`).join("");
-    return `<article class="card">
-      <div class="brand">${d.brand}</div>
-      <h3>${d.name}</h3>
-      <div class="price">${fmt(d.price)}</div>
-      <ul>${specs}</ul>
-      <button data-id="${d.id}" class="${sel ? "selected" : ""}">${sel ? "✓ Added — tap to remove" : "Add to compare"}</button>
-    </article>`;
-  }).join("");
-  document.querySelectorAll(".card button").forEach((b) =>
-    b.addEventListener("click", () => toggleSelect(b.dataset.id)));
-  renderTray();
+/* ---------- routing ---------- */
+function parseRoute(hash) {
+  const parts = String(hash || "").replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  if (!parts.length) return { page: "home" };
+  if (parts[0] === "category" && CATS[parts[1]]) return { page: "category", category: parts[1] };
+  if (parts[0] === "brand" && parts[1]) return { page: "brand", brand: parts[1] };
+  if (parts[0] === "device" && parts[1]) return { page: "device", id: parts[1] };
+  if (parts[0] === "compare") return { page: "compare", ids: parts[1] ? parts[1].split(",").filter(Boolean) : [] };
+  return { page: "home" };
 }
+function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 
+/* ---------- cards ---------- */
+function cardHtml(d) {
+  const sel = state.selected.includes(d.id);
+  const keys = ["Year", "Display", "Processor", "CPU", "GPU", "RAM", "Storage", "Camera", "Battery"]
+    .filter((k) => d.specs && d.specs[k]).slice(0, 5);
+  return `<article class="card" data-device="${esc(d.id)}">
+    <div class="brand">${esc(d.brand)}</div>
+    <h3><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a></h3>
+    <div class="price">${fmt(d.price)}</div>
+    <ul>${keys.map((k) => `<li><span>${k}:</span> ${esc(d.specs[k])}</li>`).join("")}</ul>
+    <button type="button" data-add="${esc(d.id)}" class="${sel ? "selected" : ""}">${sel ? "✓ Added" : "Add to compare"}</button>
+  </article>`;
+}
+function bindCards(root) {
+  root.querySelectorAll("[data-add]").forEach((b) =>
+    b.addEventListener("click", (e) => { e.stopPropagation(); toggleSelect(b.dataset.add); }));
+  root.querySelectorAll("[data-device]").forEach((c) =>
+    c.addEventListener("click", () => go("#/device/" + encodeURIComponent(c.dataset.device))));
+}
 function toggleSelect(id) {
+  const d = byId(id); if (!d) return;
   const i = state.selected.indexOf(id);
   if (i >= 0) state.selected.splice(i, 1);
-  else if (state.selected.length >= 3) { alert("You can compare up to 3 devices. Remove one first."); return; }
-  else state.selected.push(id);
-  render();
-  if (state.selected.length >= 2) renderCompare();
-  else $("compare-section").hidden = true;
+  else {
+    const first = state.selected.length ? byId(state.selected[0]) : null;
+    if (first && first.category !== d.category) state.selected = [id];
+    else if (state.selected.length >= 3) { alert("You can compare up to 3 devices. Remove one first."); return; }
+    else state.selected.push(id);
+  }
+  renderTray();
+  const route = parseRoute(location.hash);
+  if (route.page === "compare") render();
+  else document.querySelectorAll("[data-add]").forEach((b) => {
+    const sel = state.selected.includes(b.dataset.add);
+    b.classList.toggle("selected", sel);
+    b.textContent = sel ? "✓ Added" : "Add to compare";
+  });
 }
-
 function renderTray() {
   const n = state.selected.length;
   $("tray").hidden = n === 0;
-  $("tray-text").textContent = state.selected.map((id) => byId(id).name).join(" vs ");
+  $("tray-text").textContent = state.selected.map((id) => byId(id)?.name).filter(Boolean).join(" vs ");
   $("tray-compare").disabled = n < 2;
 }
 
-function renderCompare() {
-  const devices = state.selected.map(byId);
-  const keys = [...new Set(devices.flatMap((d) => Object.keys(d.specs)))];
-  const bestRam = Math.max(...devices.map((d) => d.ram));
-  const bestStorage = Math.max(...devices.map((d) => d.storage));
-  const bestPrice = Math.min(...devices.map((d) => d.price));
-
-  let html = "<thead><tr><th>Spec</th>" + devices.map((d) => `<th>${d.name}</th>`).join("") + "</tr></thead><tbody>";
-  html += "<tr><th>Price</th>" + devices.map((d) =>
-    `<td class="${d.price === bestPrice ? "best" : ""}">${fmt(d.price)}</td>`).join("") + "</tr>";
-  for (const k of keys) {
-    html += `<tr><th>${k}</th>` + devices.map((d) => {
-      let cls = "";
-      if (k === "RAM" && d.ram === bestRam) cls = "best";
-      if (k === "Storage" && d.storage === bestStorage) cls = "best";
-      return `<td class="${cls}">${d.specs[k] || "—"}</td>`;
-    }).join("") + "</tr>";
-  }
-  html += "</tbody>";
-  $("compare-table").innerHTML = html;
-  $("compare-section").hidden = false;
+/* ---------- controls ---------- */
+function controlsHtml(showBrand) {
+  return `<section class="controls">
+    <input type="search" id="f-search" placeholder="Search by name or brand…" aria-label="Search devices">
+    ${showBrand ? `<select id="f-brand" aria-label="Brand"><option value="">All brands</option>${brands().map((b) => `<option>${esc(b)}</option>`).join("")}</select>` : ""}
+    <select id="f-budget" aria-label="Budget range">
+      <option value="all">All budgets</option>
+      <option value="0-20000">Under ₹20,000</option>
+      <option value="20000-50000">₹20,000 – ₹50,000</option>
+      <option value="50000-100000">₹50,000 – ₹1,00,000</option>
+      <option value="100000-99999999">Above ₹1,00,000</option>
+    </select>
+    <select id="f-sort" aria-label="Sort">
+      <option value="new">Sort: Newest</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="name">Name: A–Z</option>
+    </select>
+  </section>`;
+}
+function applyFilters(list) {
+  const q = ($("f-search")?.value || "").trim().toLowerCase();
+  const brand = $("f-brand")?.value || "";
+  const [lo, hi] = ($("f-budget")?.value || "all") === "all" ? [0, Infinity] : $("f-budget").value.split("-").map(Number);
+  let out = list.filter((d) => d.price >= lo && d.price <= hi && (!brand || d.brand === brand) &&
+    (d.name + " " + d.brand).toLowerCase().includes(q));
+  const sort = $("f-sort")?.value || "new";
+  out = [...out].sort((a, b) =>
+    sort === "price-asc" ? a.price - b.price :
+    sort === "price-desc" ? b.price - a.price :
+    sort === "name" ? a.name.localeCompare(b.name) :
+    (numFrom(b.specs.Year) || 0) - (numFrom(a.specs.Year) || 0) || b.price - a.price);
+  return out;
+}
+function bindControls(update) {
+  ["f-search", "f-brand", "f-budget", "f-sort"].forEach((id) => $(id)?.addEventListener("input", update));
 }
 
-document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-  tab.classList.add("active");
-  state.category = tab.dataset.category;
-  state.selected = []; // compare stays within one category
-  $("compare-section").hidden = true;
-  render();
-}));
-["search", "budget", "sort"].forEach((id) => $(id).addEventListener("input", render));
-$("tray-clear").addEventListener("click", () => {
-  state.selected = []; $("compare-section").hidden = true; render();
-});
-$("tray-compare").addEventListener("click", () => {
-  renderCompare();
-  $("compare-section").scrollIntoView({ behavior: "smooth" });
-});
-
-document.querySelectorAll(".match").forEach((card) => card.addEventListener("click", () => {
-  const cat = card.dataset.cat;
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.category === cat));
-  state.category = cat;
-  state.selected = [card.dataset.a, card.dataset.b].filter((id) => byId(id));
-  render();
-  if (state.selected.length >= 2) {
-    renderCompare();
-    $("compare-section").scrollIntoView({ behavior: "smooth" });
+/* ---------- pages ---------- */
+const MATCHES = [
+  ["iphone-17-pro-max", "galaxy-s25-ultra", "iPhone 17 Pro Max vs Galaxy S25 Ultra",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/IPhone_16_Pro_series.jpg?width=500", "iPhone 17 Pro Max",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/Samsung_Galaxy_S24_Ultra_and_Pen_with_grey_Background.jpg?width=500", "Galaxy S25 Ultra", ""],
+  ["iphone-16", "pixel-9", "iPhone 16 vs Pixel 9",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/Back_view_of_iPhone_16_Plus_Teal.jpg?width=500", "iPhone 16",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/Pixel_9.jpg?width=500", "Pixel 9", ""],
+  ["oneplus-13", "iqoo-13", "OnePlus 13 vs iQOO 13",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/OnePlus_13_back.jpg?width=500", "OnePlus 13", "", "iQOO 13", "dev-phone grad-a"],
+  ["macbook-air-m3", "hp-pavilion-15", "MacBook Air M3 vs HP Pavilion 15",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/M2_Macbook_Air_Midnight_model_-_2.jpg?width=500", "MacBook Air", "", "HP Pavilion 15", "dev-laptop grad-c"],
+  ["apple-ipad-pro-13-m4", "samsung-galaxy-tab-s11-ultra", "iPad Pro 13 (M4) vs Galaxy Tab S11 Ultra",
+    "https://commons.wikimedia.org/wiki/Special:FilePath/IPad_Pro_13-inch_backside.jpg?width=500", "iPad Pro 13", "", "Galaxy Tab S11 Ultra", "dev-tablet grad-e"],
+];
+function pageHome(app) {
+  const latest = [...DEVICES].sort((a, b) =>
+    (numFrom(b.specs.Year) || 0) - (numFrom(a.specs.Year) || 0) || b.price - a.price).slice(0, 9);
+  app.innerHTML = `
+  <section class="hero"><div class="hero-inner">
+    <div class="hero-text"><h1>Spec<span>Arena</span></h1><p>Mobiles · Tablets · Laptops · PCs</p></div>
+  </div></section>
+  <div class="page">
+    <section class="popular"><h2>Popular comparisons</h2><div class="popular-grid">
+      ${MATCHES.map(([a, b, label, imgA, altA, imgB, altB, cls]) => `
+      <button type="button" class="match" data-match="${a},${b}">
+        <span class="match-devs">
+          <img class="match-photo${label.includes("MacBook") ? " wide" : ""}" src="${imgA}" alt="${esc(altA)}" loading="lazy"><em>VS</em>
+          ${imgB ? `<img class="match-photo" src="${imgB}" alt="${esc(altB)}" loading="lazy">` : `<span class="dev ${cls}"></span>`}
+        </span><strong>${esc(label)}</strong>
+      </button>`).join("")}
+    </div></section>
+    <section><h2 class="section-title">Latest devices</h2>
+      <div class="cards">${latest.map(cardHtml).join("")}</div>
+    </section>
+  </div>`;
+  app.querySelectorAll("[data-match]").forEach((c) => c.addEventListener("click", () => {
+    state.selected = c.dataset.match.split(",").filter((id) => byId(id));
+    renderTray(); go("#/compare/" + state.selected.join(","));
+  }));
+  bindCards(app);
+}
+function pageCategory(app, category) {
+  app.innerHTML = `<div class="page"><h2 class="page-title">${CATS[category]}</h2>
+    ${controlsHtml(true)}<section id="grid" class="cards"></section><p id="empty" class="empty" hidden>No devices match.</p></div>`;
+  const update = () => {
+    const list = applyFilters(DEVICES.filter((d) => d.category === category));
+    $("grid").innerHTML = list.map(cardHtml).join("");
+    $("empty").hidden = list.length > 0;
+    bindCards($("grid"));
+  };
+  bindControls(update); update();
+}
+function pageBrand(app, brand) {
+  const all = DEVICES.filter((d) => d.brand.toLowerCase() === brand.toLowerCase());
+  app.innerHTML = `<div class="page"><h2 class="page-title">${esc(all[0]?.brand || brand)}</h2>
+    ${controlsHtml(false)}<div id="grid"></div><p id="empty" class="empty" hidden>No devices match.</p></div>`;
+  const update = () => {
+    const list = applyFilters(all);
+    $("grid").innerHTML = Object.keys(CATS).map((cat) => {
+      const items = list.filter((d) => d.category === cat);
+      return items.length ? `<h3 class="section-title">${CATS[cat]}</h3><div class="cards">${items.map(cardHtml).join("")}</div>` : "";
+    }).join("");
+    $("empty").hidden = list.length > 0;
+    bindCards($("grid"));
+  };
+  bindControls(update); update();
+}
+function specTable(devices, withBest) {
+  const groups = groupedKeys(devices);
+  let html = `<div class="table-wrap"><table class="spec-table"><thead><tr><th></th>${devices.map((d) =>
+    `<th><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a><div class="price">${fmt(d.price)}</div></th>`).join("")}</tr></thead><tbody>`;
+  for (const [title, keys] of groups) {
+    html += `<tr class="group-row"><th colspan="${devices.length + 1}">${title}</th></tr>`;
+    for (const k of keys) {
+      const flags = withBest && devices.length > 1 ? bestFlags(devices, k) : devices.map(() => false);
+      html += `<tr><th>${k}</th>${devices.map((d, i) =>
+        `<td class="${flags[i] ? "best" : ""}">${esc(specValue(d, k))}</td>`).join("")}</tr>`;
+    }
   }
-}));
+  return html + "</tbody></table></div>";
+}
+function pageDevice(app, id) {
+  const d = byId(id);
+  if (!d) { app.innerHTML = `<div class="page"><p class="empty">Device not found.</p></div>`; return; }
+  const sel = state.selected.includes(d.id);
+  app.innerHTML = `<div class="page">
+    <p class="crumbs"><a href="#/category/${d.category}">${CATS[d.category]}</a> ›
+      <a href="#/brand/${encodeURIComponent(d.brand)}">${esc(d.brand)}</a></p>
+    <div class="device-head"><div><div class="brand">${esc(d.brand)}</div>
+      <h2 class="page-title">${esc(d.name)}</h2><div class="price big">${fmt(d.price)}</div></div>
+      <button type="button" data-add="${esc(d.id)}" class="add-btn ${sel ? "selected" : ""}">${sel ? "✓ Added" : "Add to compare"}</button>
+    </div>
+    ${specTable([d], false)}
+  </div>`;
+  bindCards(app);
+}
+function pageCompare(app, ids) {
+  if (ids.length) state.selected = ids.filter((id) => byId(id)).slice(0, 3);
+  const devices = state.selected.map(byId).filter(Boolean);
+  app.innerHTML = `<div class="page"><h2 class="page-title">Compare</h2>
+    <section class="pickers">
+      ${[0, 1, 2].map((i) => `<div class="picker">
+        <input type="search" list="all-devices" data-slot="${i}" placeholder="Device ${i + 1}…" value="${esc(devices[i]?.name || "")}" aria-label="Device ${i + 1}">
+        ${devices[i] ? `<button type="button" data-remove="${i}" aria-label="Remove">✕</button>` : ""}
+      </div>`).join("")}
+      <datalist id="all-devices">${DEVICES.map((d) => `<option value="${esc(d.name)}"></option>`).join("")}</datalist>
+    </section>
+    <div id="compare-out">${devices.length >= 2 ? specTable(devices, true) :
+      devices.length === 1 ? specTable(devices, false) : ""}</div>
+  </div>`;
+  renderTray();
+  app.querySelectorAll("[data-slot]").forEach((input) => input.addEventListener("change", () => {
+    const d = DEVICES.find((x) => x.name.toLowerCase() === input.value.trim().toLowerCase());
+    if (!d) return;
+    const next = [...state.selected];
+    next[Number(input.dataset.slot)] = d.id;
+    state.selected = [...new Set(next.filter(Boolean))].slice(0, 3);
+    go("#/compare/" + state.selected.join(","));
+  }));
+  app.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {
+    state.selected.splice(Number(b.dataset.remove), 1);
+    go(state.selected.length ? "#/compare/" + state.selected.join(",") : "#/compare");
+  }));
+}
 
-render();
+/* ---------- navbar ---------- */
+function buildNavbar() {
+  $("brands-menu").innerHTML = brands().map((b) =>
+    `<a role="menuitem" href="#/brand/${encodeURIComponent(b)}">${esc(b)}</a>`).join("");
+  const dd = $("brands-dropdown"), btn = $("brands-btn");
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = dd.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (e) => {
+    if (!dd.contains(e.target)) { dd.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+  });
+  $("brands-menu").addEventListener("click", () => dd.classList.remove("open"));
+}
+
+/* ---------- render ---------- */
+function render() {
+  const route = parseRoute(location.hash);
+  const app = $("app");
+  document.querySelectorAll(".nav-links > a").forEach((a) =>
+    a.classList.toggle("active", a.getAttribute("href") === location.hash ||
+      (route.page === "category" && a.getAttribute("href") === "#/category/" + route.category) ||
+      (route.page === "compare" && a.getAttribute("href") === "#/compare")));
+  if (route.page === "category") pageCategory(app, route.category);
+  else if (route.page === "brand") pageBrand(app, route.brand);
+  else if (route.page === "device") pageDevice(app, route.id);
+  else if (route.page === "compare") pageCompare(app, route.ids);
+  else pageHome(app);
+  renderTray();
+  window.scrollTo(0, 0);
+}
+
+if (typeof document !== "undefined" && document.getElementById("app")) {
+  buildNavbar();
+  $("tray-clear").addEventListener("click", () => { state.selected = []; render(); });
+  $("tray-compare").addEventListener("click", () => go("#/compare/" + state.selected.join(",")));
+  window.addEventListener("hashchange", render);
+  render();
+}
+if (typeof module !== "undefined") module.exports = { parseRoute, groupedKeys, bestFlags, specValue };

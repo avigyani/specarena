@@ -71,6 +71,8 @@ function parseRoute(hash) {
   if (parts[0] === "brand" && parts[1]) return { page: "brand", brand: parts[1] };
   if (parts[0] === "device" && parts[1]) return { page: "device", id: parts[1] };
   if (parts[0] === "compare") return { page: "compare", ids: parts[1] ? parts[1].split(",").filter(Boolean) : [] };
+  if (parts[0] === "reviews") return { page: "reviews" };
+  if (parts[0] === "review" && parts[1]) return { page: "review", id: parts[1] };
   return { page: "home" };
 }
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
@@ -206,7 +208,11 @@ function pageHome(app) {
     <section><h2 class="section-title">Latest devices</h2>
       <div class="cards">${latest.map(cardHtml).join("")}</div>
     </section>
-    <section class="faq"><h2 class="section-title">FAQ</h2><details><summary>What can I compare on SpecArena?</summary><p>Mobiles, tablets, laptops and PCs — full specifications and prices, side by side.</p></details><details><summary>Are the prices exact?</summary><p>Prices are approximate launch or typical India prices. Check the seller for the current price before buying.</p></details><details><summary>How do I compare two devices?</summary><p>Open a device and tap Add to compare, or open a popular comparison on the home page.</p></details><details><summary>Is SpecArena free to use?</summary><p>Yes. SpecArena is free and needs no account.</p></details><!-- avigyani-cross-badges --><style>
+    <section><h2 class="section-title">Latest phone reviews</h2>
+      <div class="cards">${reviewPhones().slice(0, 6).map(reviewCardHtml).join("")}</div>
+      <p class="review-actions"><a href="#/reviews">All phone reviews 2024–2026</a></p>
+    </section>
+    <section class="faq"><h2 class="section-title">FAQ</h2><details><summary>What can I compare on SpecArena?</summary><p>Mobiles, tablets, laptops and PCs — full specifications and prices, side by side.</p></details><details><summary>Are the prices exact?</summary><p>Prices are approximate launch or typical India prices. Check the seller for the current price before buying.</p></details><details><summary>How do I compare two devices?</summary><p>Open a device and tap Add to compare, or open a popular comparison on the home page.</p></details><details><summary>Where can I read phone reviews and compare specs?</summary><p>Open Reviews for 2024 to 2026 phone reviews covering display, performance, camera and battery, then compare any two phones side by side on SpecArena.</p></details><details><summary>Which phone should I buy in India?</summary><p>Shortlist phones by budget on SpecArena, read the review for each model, and compare specifications and prices side by side before buying.</p></details><details><summary>Is SpecArena free to use?</summary><p>Yes. SpecArena is free and needs no account.</p></details><!-- avigyani-cross-badges --><style>
 .avx-badges{font-family:Georgia,serif;text-align:center;padding:20px 12px 18px;box-sizing:border-box}
 .avx-badges h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#c08a4b;margin:0 0 14px;font-family:system-ui,sans-serif}
 .avx-row{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:16px 12px;justify-content:center;max-width:340px;margin:0 auto}
@@ -255,7 +261,7 @@ function pageBrand(app, brand) {
 function specTable(devices, withBest) {
   const groups = groupedKeys(devices);
   let html = `<div class="table-wrap"><table class="spec-table"><thead><tr><th></th>${devices.map((d) =>
-    `<th><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a><div class="price">${fmt(d.price)}</div></th>`).join("")}</tr></thead><tbody>`;
+    `<th><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a><div class="price">${fmt(d.price)}</div>${isReviewPhone(d) ? `<div><a href="#/review/${encodeURIComponent(d.id)}">Review</a></div>` : ""}</th>`).join("")}</tr></thead><tbody>`;
   for (const [title, keys] of groups) {
     html += `<tr class="group-row"><th colspan="${devices.length + 1}">${title}</th></tr>`;
     for (const k of keys) {
@@ -277,10 +283,121 @@ function pageDevice(app, id) {
       <h2 class="page-title">${esc(d.name)}</h2><div class="price big">${fmt(d.price)}</div></div>
       <button type="button" data-add="${esc(d.id)}" class="add-btn ${sel ? "selected" : ""}">${sel ? "✓ Added" : "Add to compare"}</button>
     </div>
+    ${isReviewPhone(d) ? `<p class="review-actions"><a href="#/review/${encodeURIComponent(d.id)}">Read the ${esc(d.name)} review</a></p>` : ""}
     ${specTable([d], false)}
   </div>`;
   bindCards(app);
 }
+
+/* ---------- phone reviews (2024-2026, spec-based) ---------- */
+const reviewYear = (d) => numFrom(d.specs && d.specs.Year) || 0;
+const isReviewPhone = (d) => d && d.category === "mobile" && reviewYear(d) >= 2024 && reviewYear(d) <= 2026;
+const reviewPhones = () => DEVICES.filter(isReviewPhone)
+  .sort((a, b) => reviewYear(b) - reviewYear(a) || b.price - a.price);
+function seedOf(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+const pick = (arr, seed, salt) => arr[(seed + salt * 7) % arr.length];
+function priceTier(price) {
+  if (price < 15000) return "budget";
+  if (price < 25000) return "value";
+  if (price < 40000) return "mid-range";
+  if (price < 60000) return "upper mid-range";
+  if (price < 90000) return "premium";
+  return "flagship";
+}
+function reviewText(d) {
+  const sp = d.specs || {}, seed = seedOf(d.id), tier = priceTier(d.price), year = reviewYear(d);
+  const name = d.name, short = name.replace(d.brand + " ", "");
+  const disp = sp.Display || "", proc = sp.Processor || sp.CPU || "", ram = sp.RAM || "",
+        storage = sp.Storage || "", cam = sp.Camera || sp["Main camera"] || "",
+        batt = sp.Battery || "", charge = sp.Charging || "", build = sp.Build || "",
+        os = sp.OS || "", selfie = sp["Selfie camera"] || "", weight = sp.Weight || "";
+  const hz = (disp.match(/(\d+)\s*Hz/i) || [])[1];
+  const battNum = numFrom(batt), camCount = cam ? cam.split("+").length : 0;
+  const intro = pick([
+    `The ${name} is ${d.brand}'s ${year} ${tier} phone, priced around ${fmt(d.price)} in India. On paper it leans on ${proc ? "the " + proc : "its hardware"}${disp ? " and a " + disp + " screen" : ""} to make its case, so the real question is how that spec sheet holds up against rivals at the same money.`,
+    `At roughly ${fmt(d.price)}, the ${name} sits in the ${tier} bracket where buyers compare every detail. ${d.brand} launched it in ${year}${proc ? " with the " + proc + " at its core" : ""}, and this review walks through the display, performance, cameras and battery so you can judge the value for yourself.`,
+    `If you are shortlisting a ${tier} smartphone in India, the ${year} ${name} will likely cross your screen. It costs about ${fmt(d.price)}${cam ? " and leads with a " + cam + " camera setup" : ""} — here is a closer, spec-by-spec look at what that buys you.`,
+    `${d.brand}'s ${short} arrived in ${year} as a ${tier} offering around ${fmt(d.price)}. Rather than headline claims, this review sticks to the numbers that matter day to day: screen, chipset, cameras, battery life hardware and charging.`,
+    `The ${name} (${year}) is aimed at buyers who want ${tier === "flagship" || tier === "premium" ? "top-end hardware without compromise" : "the most phone for their budget"}, at an India price near ${fmt(d.price)}. Below, we break down where the specification looks strong and where a rival might tempt you instead.`,
+    `Shopping for a new phone around ${fmt(d.price)}? The ${name} is ${d.brand}'s ${year} answer in the ${tier} segment${batt ? ", packing a " + batt + " battery" : ""}. This review examines its display, performance, photography hardware and endurance on the strength of its full specifications.`,
+  ], seed, 1);
+  const design = (build || weight) ? pick([
+    `Build-wise, ${d.brand} lists ${build || "a conventional slab design"}${weight ? ", and the phone weighs " + weight : ""}. ${/titanium/i.test(build) ? "Titanium keeps the premium feel while trimming grams compared with steel." : /glass/i.test(build) ? "Glass on the back looks the part, though a case is still a sensible idea." : "It is a practical approach for the price."}`,
+    `In hand, expect ${build ? build.charAt(0).toLowerCase() + build.slice(1) : /fold/i.test(disp) ? "a foldable design" : "a familiar candy-bar shape"}${weight ? " at " + weight : ""}. ${numFrom(weight) && numFrom(weight) >= 210 ? "That is on the heavier side, something to keep in mind for long one-handed use." : numFrom(weight) && numFrom(weight) <= 180 ? "That keeps it comparatively light for a modern smartphone." : "Weight sits in the usual range for this class."}`,
+  ], seed, 2) : "";
+  const display = disp ? pick([
+    `The display is ${/^[aeiou8]/i.test(disp) ? "an" : "a"} ${disp} panel${sp.Resolution ? " at " + sp.Resolution : ""}. ${hz && +hz >= 120 ? "A " + hz + "Hz refresh rate should make scrolling and animations feel noticeably smoother than a standard 60Hz screen." : hz ? "Refresh rate tops out at " + hz + "Hz, fine for everyday use even if rivals push higher." : ""} ${/oled|amoled/i.test(disp) ? "OLED technology also brings deep blacks and strong contrast for video." : /lcd|ips/i.test(disp) ? "LCD keeps costs down, though blacks will not match an OLED rival." : ""}`,
+    `Up front sits a ${disp} screen${sp.Resolution ? " (" + sp.Resolution + ")" : ""}. ${numFrom(disp) >= 6.7 ? "That is a big canvas for films, games and split-screen multitasking." : numFrom(disp) <= 6.2 ? "The more compact size should suit buyers who find today's giant phones unwieldy." : "Size is right in the mainstream sweet spot."} ${hz && +hz >= 120 ? "The " + hz + "Hz refresh rate is a welcome touch at this price." : ""}`,
+    `For the screen, ${d.brand} has gone with ${disp}${sp.Protection ? ", protected by " + sp.Protection : ""}. ${/oled|amoled/i.test(disp) ? "Expect punchy colours and true blacks from the OLED panel." : ""} ${hz && +hz >= 144 ? "A " + hz + "Hz refresh rate will appeal to gamers who notice frame-rate differences." : ""}`,
+  ], seed, 3) : "";
+  const performance = (proc || ram) ? pick([
+    `Performance comes from ${proc ? "the " + proc : "its chipset"}${ram ? ", paired with " + ram + " of RAM" : ""}${storage ? " and " + storage + " of storage" : ""}. ${numFrom(ram) >= 12 ? "That memory headroom should keep heavy multitasking and demanding games comfortable on paper." : numFrom(ram) >= 8 ? "That is a healthy amount of memory for apps, browsing and casual gaming alike." : "Everyday apps should be fine, though heavy multitaskers may want more RAM."} ${os ? "Software is " + os + "." : ""}`,
+    `Under the hood, the ${short} runs ${proc ? "on the " + proc : "its listed chipset"}${ram ? " with " + ram + " RAM" : ""}${storage ? " and " + storage + " storage" : ""}. ${/snapdragon 8|dimensity 9|a1[7-9]|tensor/i.test(proc) ? "That is flagship-grade silicon, so raw speed is unlikely to be the weak point." : /snapdragon 7|dimensity 8|exynos 1[45]/i.test(proc) ? "It is a capable upper-mid-range chip on paper, balanced for speed and efficiency." : "Judged by the spec sheet, it targets smooth everyday performance rather than benchmark bragging."} ${os ? "It ships with " + os + "." : ""}`,
+    `The chipset story: ${proc || "see full specs"}${ram ? ", " + ram + " of RAM" : ""}${storage ? ", " + storage + " of internal storage" : ""}${sp["Card slot"] && !/^no/i.test(sp["Card slot"]) ? ", plus expandable storage via " + sp["Card slot"] : ""}. ${os ? os + " runs the show." : ""} As always, compare this combination against rivals in the same budget before deciding.`,
+  ], seed, 4) : "";
+  const camera = cam ? pick([
+    `Photography hardware reads ${cam}${selfie ? ", with a " + selfie + " selfie camera up front" : ""}. ${camCount >= 3 ? "A triple-camera array gives flexibility across wide, ultra-wide and zoom shots, at least on the spec sheet." : camCount === 2 ? "The dual-camera setup covers the basics; check whether an ultra-wide or telephoto matters more to you." : "A single rear camera keeps things simple — judge it on that main sensor rather than lens count."} ${sp.Video ? "Video recording goes up to " + sp.Video + "." : ""}`,
+    `On the camera side, you get ${cam}${selfie ? " and a " + selfie + " front camera for selfies and video calls" : ""}. Megapixels alone never tell the whole story, so treat the numbers as a starting point and compare sensor details with competing phones. ${sp.Video ? "Video tops out at " + sp.Video + "." : ""}`,
+    `The rear camera system is listed as ${cam}. ${/200\s*mp/i.test(cam) ? "That 200MP main sensor is the headline, promising plenty of detail to crop into." : /50\s*mp/i.test(cam) ? "A 50MP-class main camera is the current sweet spot in this segment." : ""} ${selfie ? "Selfies are handled by a " + selfie + " camera." : ""}`,
+  ], seed, 5) : "";
+  const battery = batt ? pick([
+    `Battery capacity is ${batt}${charge ? ", with charging listed as " + charge : ""}. ${battNum >= 5500 ? "That is a generously sized cell, the kind that should comfortably see heavy users through a long day." : battNum >= 4800 ? "Capacity is around the modern norm, so a full day of typical use is a reasonable expectation." : "The cell is smaller than many rivals, so charging speed and efficiency matter more here."}`,
+    `Keeping the lights on is a ${batt} battery${charge ? "; charging support is " + charge : ""}. ${/wireless|magsafe|qi/i.test(charge) ? "Wireless charging adds convenience that is still not guaranteed at this price." : ""} ${numFrom(charge) >= 80 ? "Fast wired charging should mean short top-ups go a long way." : ""}`,
+    `Endurance hardware: ${batt}${charge ? " with " + charge : ""}. ${battNum >= 6000 ? "Few phones carry a battery this large, making endurance a genuine selling point." : "Compare this capacity and charging speed against similarly priced phones, as both vary widely in this segment."}`,
+  ], seed, 6) : "";
+  const verdict = pick([
+    `Verdict: at around ${fmt(d.price)}, the ${name} makes its strongest case ${tier === "flagship" || tier === "premium" ? "as a no-compromise flagship alternative" : "for value-conscious buyers"}${disp ? " who care about the " + disp + " display" : ""}${batt ? " and " + batt + " battery" : ""}. Before you buy, compare its full specifications side by side with the closest rivals on SpecArena — small differences in camera, charging or software support often decide the better deal.`,
+    `Should you buy the ${short}? On specifications alone, it is a ${tier} phone that ${cam ? "puts real weight behind its " + cam + " cameras" : "covers the essentials"}${proc ? " and the " + proc : ""}. If those priorities match yours and the ${fmt(d.price)} price fits, it deserves a place on your shortlist; use the compare tool to check it against two alternatives first.`,
+    `In short, the ${name} is ${d.brand}'s ${year} ${tier} contender at roughly ${fmt(d.price)}. Its spec sheet ${battNum >= 5500 ? "stands out for battery capacity" : hz && +hz >= 120 ? "stands out for the high-refresh display" : camCount >= 3 ? "stands out for camera versatility" : "is balanced rather than extreme in any one area"}. Read the full specifications, then compare prices and specs with rival phones before spending.`,
+    `Our take: the ${short} suits buyers who want ${tier === "budget" || tier === "value" ? "dependable everyday performance without overspending" : tier === "flagship" ? "the best hardware " + d.brand + " offers" : "a balanced mix of display, camera and battery"}. At about ${fmt(d.price)} it faces stiff competition, so a side-by-side comparison on SpecArena is the smartest next step.`,
+  ], seed, 7);
+  return { intro, sections: [["Design and build", design], ["Display", display],
+    ["Performance and software", performance], ["Camera", camera], ["Battery and charging", battery],
+    ["Verdict: should you buy it?", verdict]].filter(([, t]) => t) };
+}
+function reviewCardHtml(d) {
+  const r = reviewText(d);
+  return `<article class="card review-card">
+    <div class="brand">${esc(d.brand)} · ${reviewYear(d)}</div>
+    <h3><a href="#/review/${encodeURIComponent(d.id)}">${esc(d.name)} Review</a></h3>
+    <div class="price">${fmt(d.price)}</div>
+    <p>${esc(r.intro)}</p>
+    <a class="review-link" href="#/review/${encodeURIComponent(d.id)}">Read review</a>
+  </article>`;
+}
+function pageReviews(app) {
+  const all = reviewPhones();
+  app.innerHTML = `<div class="page"><h2 class="page-title">Phone Reviews 2024–2026</h2>
+    <section class="controls"><input type="search" id="r-search" autocomplete="off"
+      placeholder="Search reviews by phone or brand…" aria-label="Search reviews"></section>
+    <section id="r-grid" class="cards"></section>
+    <p id="r-empty" class="empty" hidden>No reviews match.</p></div>`;
+  const update = () => {
+    const q = ($("r-search").value || "").trim().toLowerCase();
+    const list = all.filter((d) => (d.brand + " " + d.name).toLowerCase().includes(q));
+    $("r-grid").innerHTML = list.map(reviewCardHtml).join("");
+    $("r-empty").hidden = list.length > 0;
+  };
+  $("r-search").addEventListener("input", update); update();
+}
+function pageReview(app, id) {
+  const d = byId(id);
+  if (!isReviewPhone(d)) { app.innerHTML = `<div class="page"><p class="empty">Review not found.</p></div>`; return; }
+  const r = reviewText(d);
+  const related = reviewPhones().filter((x) => x.brand === d.brand && x.id !== d.id).slice(0, 3);
+  app.innerHTML = `<div class="page review-page">
+    <p class="crumbs"><a href="#/reviews">Reviews</a> › <a href="#/brand/${encodeURIComponent(d.brand)}">${esc(d.brand)}</a></p>
+    <h2 class="page-title">${esc(d.name)} Review</h2>
+    <div class="price big">${fmt(d.price)}</div>
+    <p>${esc(r.intro)}</p>
+    ${r.sections.map(([h, t]) => `<h3>${h}</h3><p>${esc(t)}</p>`).join("")}
+    <p class="review-actions"><a href="#/device/${encodeURIComponent(d.id)}">Full specifications</a>
+      · <a href="#/compare/${encodeURIComponent(d.id)}">Compare ${esc(d.name)}</a>
+      · <a href="#/reviews">All phone reviews</a></p>
+    ${related.length ? `<h3>More ${esc(d.brand)} reviews</h3><div class="cards">${related.map(reviewCardHtml).join("")}</div>` : ""}
+  </div>`;
+}
+
 function pageCompare(app, ids) {
   if (ids.length) state.selected = ids.filter((id) => byId(id)).slice(0, 3);
   const devices = state.selected.map(byId).filter(Boolean);
@@ -343,11 +460,14 @@ function render() {
   document.querySelectorAll(".nav-links > a").forEach((a) =>
     a.classList.toggle("active", a.getAttribute("href") === location.hash ||
       (route.page === "category" && a.getAttribute("href") === "#/category/" + route.category) ||
-      (route.page === "compare" && a.getAttribute("href") === "#/compare")));
+      (route.page === "compare" && a.getAttribute("href") === "#/compare") ||
+      ((route.page === "reviews" || route.page === "review") && a.getAttribute("href") === "#/reviews")));
   if (route.page === "category") pageCategory(app, route.category);
   else if (route.page === "brand") pageBrand(app, route.brand);
   else if (route.page === "device") pageDevice(app, route.id);
   else if (route.page === "compare") pageCompare(app, route.ids);
+  else if (route.page === "reviews") pageReviews(app);
+  else if (route.page === "review") pageReview(app, route.id);
   else pageHome(app);
   renderTray();
   window.scrollTo(0, 0);
@@ -360,4 +480,4 @@ if (typeof document !== "undefined" && document.getElementById("app")) {
   window.addEventListener("hashchange", render);
   render();
 }
-if (typeof module !== "undefined") module.exports = { parseRoute, groupedKeys, bestFlags, specValue };
+if (typeof module !== "undefined") module.exports = { parseRoute, groupedKeys, bestFlags, specValue, reviewPhones, reviewText, isReviewPhone };

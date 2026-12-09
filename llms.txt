@@ -1,6 +1,6 @@
-# SpecArena
+# Compare and Reviews - SpecArena
 
-> SpecArena compares mobiles, tablets, laptops and PCs side by side with full specifications and approximate India prices.
+> SpecArena compares mobiles, tablets, laptops and PCs side by side, with phone reviews for 2024-2026 models, full specifications and approximate India prices.
 
 - Home: https://avigyani.com/specarena/
 - Mobiles: https://avigyani.com/specarena/#/category/mobile
@@ -8,6 +8,7 @@
 - Laptops: https://avigyani.com/specarena/#/category/laptop
 - PCs: https://avigyani.com/specarena/#/category/pc
 - Compare: https://avigyani.com/specarena/#/compare
+- Phone Reviews 2024-2026: https://avigyani.com/specarena/#/reviews
 - FAQ: https://avigyani.com/specarena/faq.html
 - Privacy Policy: https://avigyani.com/specarena/privacy.html
 - Refund Policy: https://avigyani.com/specarena/refund.html

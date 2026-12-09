@@ -171,7 +171,7 @@ function pageHome(app) {
     (numFrom(b.specs.Year) || 0) - (numFrom(a.specs.Year) || 0) || b.price - a.price).slice(0, 9);
   app.innerHTML = `
   <section class="hero"><div class="hero-inner">
-    <div class="hero-text"><h1>Spec<span>Arena</span></h1><h2 class="sub-logo" aria-label="SpecArena"><span class="sub-top">Spec<svg class="sub-phone" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="sub-arena">Arena</span></h2><p>Mobiles · Tablets · Laptops · PCs</p></div>
+    <div class="hero-text"><h1 class="sub-logo" aria-label="SpecArena"><span class="sub-top">Spec<svg class="sub-phone" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="sub-arena">Arena</span></h1><p>Mobiles · Tablets · Laptops · PCs</p></div>
   </div></section>
   <div class="page">
     <section class="popular"><h2>Popular comparisons</h2><div class="popular-grid">

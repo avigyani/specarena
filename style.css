@@ -224,3 +224,5 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 .sub-phone{width:.42em;height:.72em;flex:none;color:#ffffff}
 
 .site-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}.site-badges a{border:1px solid #111;border-radius:999px;padding:7px 14px;color:#111;text-decoration:none;font-weight:700;font-size:.85rem;background:#fff}
+
+.picker{position:relative}.suggest{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid #ccc;border-radius:10px;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}.suggest button{display:block;width:100%;text-align:left;background:#fff;border:0;padding:10px 12px;font-size:.95rem;color:#111;cursor:pointer}.suggest button:active{background:#eee}

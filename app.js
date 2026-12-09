@@ -255,23 +255,33 @@ function pageCompare(app, ids) {
   app.innerHTML = `<div class="page"><h2 class="page-title">Compare</h2>
     <section class="pickers">
       ${[0, 1, 2].map((i) => `<div class="picker">
-        <input type="search" list="all-devices" data-slot="${i}" placeholder="Device ${i + 1}…" value="${esc(devices[i]?.name || "")}" aria-label="Device ${i + 1}">
+        <input type="search" autocomplete="off" data-slot="${i}" placeholder="Device ${i + 1}…" value="${esc(devices[i]?.name || "")}" aria-label="Device ${i + 1}">
         ${devices[i] ? `<button type="button" data-remove="${i}" aria-label="Remove">✕</button>` : ""}
       </div>`).join("")}
-      <datalist id="all-devices">${DEVICES.map((d) => `<option value="${esc(d.name)}"></option>`).join("")}</datalist>
     </section>
     <div id="compare-out">${devices.length >= 2 ? specTable(devices, true) :
       devices.length === 1 ? specTable(devices, false) : ""}</div>
   </div>`;
   renderTray();
-  app.querySelectorAll("[data-slot]").forEach((input) => input.addEventListener("change", () => {
-    const d = DEVICES.find((x) => x.name.toLowerCase() === input.value.trim().toLowerCase());
-    if (!d) return;
-    const next = [...state.selected];
-    next[Number(input.dataset.slot)] = d.id;
-    state.selected = [...new Set(next.filter(Boolean))].slice(0, 3);
-    go("#/compare/" + state.selected.join(","));
-  }));
+  app.querySelectorAll("[data-slot]").forEach((input) => {
+    const box = document.createElement("div"); box.className = "suggest"; box.hidden = true;
+    input.parentElement.appendChild(box);
+    const pick = (d) => { const next = [...state.selected]; next[Number(input.dataset.slot)] = d.id;
+      state.selected = [...new Set(next.filter(Boolean))].slice(0, 3);
+      go("#/compare/" + state.selected.join(",")); };
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) { box.hidden = true; return; }
+      const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().includes(q)).slice(0, 30);
+      box.innerHTML = hits.map((d) => `<button type="button" data-pick="${d.id}">${esc(d.name)}</button>`).join("");
+      box.hidden = !hits.length;
+      box.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => pick(byId(b.dataset.pick))));
+    });
+    input.addEventListener("change", () => {
+      const d = DEVICES.find((x) => x.name.toLowerCase() === input.value.trim().toLowerCase());
+      if (d) pick(d);
+    });
+  });
   app.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {
     state.selected.splice(Number(b.dataset.remove), 1);
     go(state.selected.length ? "#/compare/" + state.selected.join(",") : "#/compare");

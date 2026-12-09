@@ -149,7 +149,7 @@ function applyFilters(list) {
   const brand = $("f-brand")?.value || "";
   const [lo, hi] = ($("f-budget")?.value || "all") === "all" ? [0, Infinity] : $("f-budget").value.split("-").map(Number);
   let out = list.filter((d) => d.price >= lo && d.price <= hi && (!brand || d.brand === brand) &&
-    (d.name + " " + d.brand).toLowerCase().includes(q));
+    (d.name + " " + d.brand).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,"")));
   const sort = $("f-sort")?.value || "new";
   out = [...out].sort((a, b) =>
     sort === "price-asc" ? a.price - b.price :
@@ -168,7 +168,7 @@ function bindControls(update) {
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
     if (!q) { box.hidden = true; return; }
-    const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().includes(q)).slice(0, 30);
+    const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,""))).slice(0, 30);
     box.innerHTML = hits.map((d) => `<button type="button" data-go="${d.id}">${esc(d.name)}</button>`).join("");
     box.hidden = !hits.length;
     box.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go("#/device/" + b.dataset.go)));
@@ -376,7 +376,7 @@ function pageReviews(app) {
     <p id="r-empty" class="empty" hidden>No reviews match.</p></div>`;
   const update = () => {
     const q = ($("r-search").value || "").trim().toLowerCase();
-    const list = all.filter((d) => (d.brand + " " + d.name).toLowerCase().includes(q));
+    const list = all.filter((d) => (d.brand + " " + d.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,"")));
     $("r-grid").innerHTML = list.map(reviewCardHtml).join("");
     $("r-empty").hidden = list.length > 0;
   };
@@ -434,7 +434,7 @@ function pageCompare(app, ids) {
     input.addEventListener("input", () => {
       const q = input.value.trim().toLowerCase();
       if (!q) { box.hidden = true; return; }
-      const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().includes(q)).slice(0, 30);
+      const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,""))).slice(0, 30);
       box.innerHTML = hits.map((d) => `<button type="button" data-pick="${d.id}">${esc(d.name)}</button>`).join("");
       box.hidden = !hits.length;
       box.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => pick(byId(b.dataset.pick))));

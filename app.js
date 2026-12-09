@@ -121,6 +121,8 @@ function bindCards(root) {
     b.addEventListener("click", (e) => { e.stopPropagation(); toggleSelect(b.dataset.add); }));
   root.querySelectorAll("[data-device]").forEach((c) =>
     c.addEventListener("click", () => go("#/device/" + encodeURIComponent(c.dataset.device))));
+  root.querySelectorAll("[data-review]").forEach((c) =>
+    c.addEventListener("click", () => go("#/review/" + encodeURIComponent(c.dataset.review))));
 }
 function toggleSelect(id) {
   const d = byId(id); if (!d) return;
@@ -374,7 +376,7 @@ function reviewText(d) {
 }
 function reviewCardHtml(d) {
   const r = reviewText(d);
-  return `<article class="card review-card">
+  return `<article class="card review-card" data-review="${esc(d.id)}">
     <div class="brand">${esc(d.brand)} · ${reviewYear(d)}</div>
     <h3><a href="#/review/${encodeURIComponent(d.id)}">${esc(d.name)} Review</a></h3>
     <div class="price">${fmt(d.price)}</div>
@@ -393,6 +395,7 @@ function pageReviews(app) {
     const q = ($("r-search").value || "").trim().toLowerCase();
     const list = all.filter((d) => (d.brand + " " + d.name).toLowerCase().replace(/\s+/g,"").includes(q.replace(/\s+/g,"")));
     $("r-grid").innerHTML = list.map(reviewCardHtml).join("");
+    bindCards($("r-grid"));
     $("r-empty").hidden = list.length > 0;
   };
   $("r-search").addEventListener("input", update); update();
@@ -413,6 +416,7 @@ function pageReview(app, id) {
       · <a href="#/reviews">All phone reviews</a></p>
     ${related.length ? `<h3>More ${esc(d.brand)} reviews</h3><div class="cards">${related.map(reviewCardHtml).join("")}</div>` : ""}
   </div>`;
+  bindCards(app);
 }
 
 function pageAbout(app) {

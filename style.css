@@ -279,3 +279,11 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 /* Dropdowns must open on tap: never clip the menu */
 .navbar{overflow:visible}
 .drop-menu{z-index:200}
+
+/* Fixes: no gap above hero, centred review article, review cards stacked */
+main{padding-top:0}
+.hero{margin:0 -14px}
+.navbar{margin:0}
+.review-card{flex-direction:column !important;align-items:stretch;cursor:pointer}
+.review-page{max-width:760px;margin-left:auto;margin-right:auto}
+.review-page p{max-width:none}

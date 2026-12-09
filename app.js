@@ -80,11 +80,24 @@ function parseRoute(hash) {
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 
 /* ---------- cards ---------- */
+function deviceArt(d) {
+  if (!d) return "";
+  const cat = d.category || "mobile";
+  const shape = cat === "laptop"
+    ? '<rect x="18" y="22" width="84" height="54" rx="5"/><path d="M10 84h100l6 10H4z"/>'
+    : cat === "pc"
+    ? '<rect x="14" y="20" width="66" height="48" rx="4"/><path d="M40 78h14M28 88h38"/><rect x="88" y="20" width="24" height="68" rx="4"/><circle cx="100" cy="34" r="3"/>'
+    : cat === "tablet"
+    ? '<rect x="30" y="12" width="60" height="84" rx="7"/><line x1="52" y1="88" x2="68" y2="88"/>'
+    : '<rect x="38" y="8" width="44" height="92" rx="9"/><circle cx="52" cy="24" r="4"/><circle cx="52" cy="38" r="4"/><line x1="54" y1="92" x2="66" y2="92"/>';
+  return `<span class="art art-${cat}" role="img" aria-label="${esc(d.name)}"><svg viewBox="0 0 120 108" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round">${shape}</svg><small>${esc(d.name)}</small></span>`;
+}
 function cardHtml(d) {
   const sel = state.selected.includes(d.id);
   const keys = ["Year", "Display", "Processor", "CPU", "GPU", "RAM", "Storage", "Camera", "Battery"]
     .filter((k) => d.specs && d.specs[k]).slice(0, 5);
   return `<article class="card" data-device="${esc(d.id)}">
+    ${deviceArt(d)}
     <div class="brand">${esc(d.brand)}</div>
     <h3><a href="#/device/${encodeURIComponent(d.id)}">${esc(d.name)}</a></h3>
     <div class="price">${fmt(d.price)}</div>
@@ -177,18 +190,11 @@ function bindControls(update) {
 
 /* ---------- pages ---------- */
 const MATCHES = [
-  ["iphone-17-pro-max", "galaxy-s25-ultra", "iPhone 17 Pro Max vs Galaxy S25 Ultra",
-    "https://commons.wikimedia.org/wiki/Special:FilePath/IPhone_16_Pro_series.jpg?width=500", "iPhone 17 Pro Max",
-    "https://commons.wikimedia.org/wiki/Special:FilePath/Samsung_Galaxy_S24_Ultra_and_Pen_with_grey_Background.jpg?width=500", "Galaxy S25 Ultra", ""],
-  ["iphone-16", "pixel-9", "iPhone 16 vs Pixel 9",
-    "https://commons.wikimedia.org/wiki/Special:FilePath/Back_view_of_iPhone_16_Plus_Teal.jpg?width=500", "iPhone 16",
-    "https://commons.wikimedia.org/wiki/Special:FilePath/Pixel_9.jpg?width=500", "Pixel 9", ""],
-  ["oneplus-13", "iqoo-13", "OnePlus 13 vs iQOO 13",
-    "https://commons.wikimedia.org/wiki/Special:FilePath/OnePlus_13_back.jpg?width=500", "OnePlus 13", "", "iQOO 13", "dev-phone grad-a"],
-  ["macbook-air-m3", "hp-pavilion-15", "MacBook Air M3 vs HP Pavilion 15",
-    "https://commons.wikimedia.org/wiki/Special:FilePath/M2_Macbook_Air_Midnight_model_-_2.jpg?width=500", "MacBook Air", "", "HP Pavilion 15", "dev-laptop grad-c"],
-  ["apple-ipad-pro-13-m4", "samsung-galaxy-tab-s11-ultra", "iPad Pro 13 (M4) vs Galaxy Tab S11 Ultra",
-    "https://commons.wikimedia.org/wiki/Special:FilePath/IPad_Pro_13-inch_backside.jpg?width=500", "iPad Pro 13", "", "Galaxy Tab S11 Ultra", "dev-tablet grad-e"],
+  ["iphone-17-pro-max", "galaxy-s25-ultra", "iPhone 17 Pro Max vs Galaxy S25 Ultra"],
+  ["iphone-16", "pixel-9", "iPhone 16 vs Pixel 9"],
+  ["oneplus-13", "iqoo-13", "OnePlus 13 vs iQOO 13"],
+  ["macbook-air-m3", "hp-pavilion-15", "MacBook Air M3 vs HP Pavilion 15"],
+  ["apple-ipad-pro-13-m4", "samsung-galaxy-tab-s11-ultra", "iPad Pro 13 (M4) vs Galaxy Tab S11 Ultra"],
 ];
 function pageHome(app) {
   const latest = [...DEVICES].sort((a, b) =>
@@ -199,12 +205,9 @@ function pageHome(app) {
   </div></section>
   <div class="page">
     <section class="popular"><h2>Popular comparisons</h2><div class="popular-grid">
-      ${MATCHES.map(([a, b, label, imgA, altA, imgB, altB, cls]) => `
+      ${MATCHES.map(([a, b, label]) => `
       <button type="button" class="match" data-match="${a},${b}">
-        <span class="match-devs">
-          <img class="match-photo${label.includes("MacBook") ? " wide" : ""}" src="${imgA}" alt="${esc(altA)}" loading="lazy"><em>VS</em>
-          ${imgB ? `<img class="match-photo" src="${imgB}" alt="${esc(altB)}" loading="lazy">` : `<span class="dev ${cls}"></span>`}
-        </span><strong>${esc(label)}</strong>
+        <span class="match-devs">${deviceArt(byId(a))}<em>VS</em>${deviceArt(byId(b))}</span><strong>${esc(label)}</strong>
       </button>`).join("")}
     </div></section>
     <section><h2 class="section-title">Latest devices</h2>

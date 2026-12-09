@@ -149,6 +149,19 @@ function applyFilters(list) {
 }
 function bindControls(update) {
   ["f-search", "f-brand", "f-budget", "f-sort"].forEach((id) => $(id)?.addEventListener("input", update));
+  const input = $("f-search"); if (!input) return;
+  input.setAttribute("autocomplete", "off");
+  const wrap = document.createElement("div"); wrap.className = "search-wrap";
+  input.parentElement.insertBefore(wrap, input); wrap.appendChild(input);
+  const box = document.createElement("div"); box.className = "suggest"; box.hidden = true; wrap.appendChild(box);
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { box.hidden = true; return; }
+    const hits = DEVICES.filter((x) => (x.brand + " " + x.name).toLowerCase().includes(q)).slice(0, 30);
+    box.innerHTML = hits.map((d) => `<button type="button" data-go="${d.id}">${esc(d.name)}</button>`).join("");
+    box.hidden = !hits.length;
+    box.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go("#/device/" + b.dataset.go)));
+  });
 }
 
 /* ---------- pages ---------- */

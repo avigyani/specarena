@@ -216,3 +216,9 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
   .hero h1{font-size:2rem;margin:0 0 4px}
   .hero p{font-size:.95rem;margin:0}
 }
+
+/* Stacked logo: Spec + phone icon, Arena below with A under the c */
+.logo,.hero h1.logo-stacked{display:inline-flex;flex-direction:column;line-height:.95}
+.logo .logo-top,.hero h1 .logo-top{display:flex;align-items:center;gap:.14em;background:none;color:#ffffff;-webkit-text-fill-color:#ffffff}
+.logo .logo-arena,.hero h1 .logo-arena{margin-left:1.72em;background:none;color:#cccccc;-webkit-text-fill-color:#cccccc}
+.logo-phone{width:.42em;height:.72em;flex:none;color:#ffffff}

@@ -28670,5 +28670,37 @@ const DEVICES = [
   },
   "ram": 16,
   "storage": 256
+ } ,
+ {
+  "id": "xiaomi-18",
+  "category": "mobile",
+  "name": "Xiaomi 18",
+  "brand": "Xiaomi",
+  "price": 76000,
+  "specs": {
+   "Year": "2026",
+   "Display": "6.4\" AMOLED 120Hz",
+   "Processor": "Snapdragon 8 Elite Gen 6",
+   "RAM": "12 GB",
+   "Storage": "256 GB",
+   "Camera": "200+200+50 MP",
+   "Battery": "7250 mAh",
+   "Announced": "10 December 2026 (China)",
+   "Bluetooth": "6.0",
+   "Charging": "100W wired, 50W wireless, 27W reverse wired",
+   "Colors": "Black, Ice Purple, White",
+   "Dimensions": "151.8 x 72 x 8.41 mm",
+   "Main camera": "200 MP f/1.67 OIS + 200 MP f/2.6 telephoto + 50 MP f/2.4 ultrawide (Leica-tuned)",
+   "OS": "Android 17, HyperOS 4",
+   "Price note": "China price CNY 5,499 (approx. Rs. 76,000) for 12GB + 256GB; India price not announced",
+   "Resolution": "2436 x 1120 pixels",
+   "Selfie camera": "50 MP f/2.2",
+   "Variants": "12GB + 256GB, 12GB + 512GB, 16GB + 512GB, 16GB + 1TB",
+   "WLAN": "Wi-Fi 7",
+   "Water resistance": "IP68 + IP69",
+   "Weight": "200 g"
+  },
+  "ram": 12,
+  "storage": 256
  }
 ];

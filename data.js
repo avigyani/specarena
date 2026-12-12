@@ -28702,5 +28702,62 @@ const DEVICES = [
   },
   "ram": 12,
   "storage": 256
- }
+ },
+{
+ "id": "huawei-pura-x-max",
+ "category": "mobile",
+ "name": "Huawei Pura X Max",
+ "brand": "Huawei",
+ "price": 194000,
+ "specs": {
+  "Year": "2026",
+  "Display": "7.7\" foldable LTPO OLED 120Hz + 5.4\" cover",
+  "Processor": "Kirin 9030 Pro",
+  "RAM": "12 GB",
+  "Storage": "256 GB",
+  "Camera": "50+50+12.5 MP",
+  "Battery": "5300 mAh",
+  "Announced": "10 December 2026 (global debut, Istanbul; China April 2026)",
+  "Charging": "66W wired, 50W wireless",
+  "Colors": "Ice White, Midnight Black, Bordeaux Red, Olive Gold",
+  "Main camera": "50 MP f/1.4-4.0 variable aperture OIS + 50 MP f/2.2 periscope telephoto 3.5x OIS + 12.5 MP ultrawide",
+  "OS": "EMUI 16 (global)",
+  "Price note": "Europe price EUR 1,849 (approx. Rs. 1,94,000) for 12GB + 256GB; EUR 1,999 for 12GB + 512GB; India price not announced",
+  "Resolution": "1828 x 2584 inner, 1264 x 1848 cover",
+  "Selfie camera": "8 MP (inner) + 8 MP (cover)",
+  "Variants": "12GB + 256GB, 12GB + 512GB",
+  "Water resistance": "IP58 + IP59",
+  "Weight": "229 g"
+ },
+ "ram": 12,
+ "storage": 256
+},
+{
+ "id": "itel-a300x",
+ "category": "mobile",
+ "name": "itel A300x",
+ "brand": "itel",
+ "price": 11700,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.6\" IPS LCD 90Hz",
+  "Processor": "Unisoc S561",
+  "RAM": "4 GB",
+  "Storage": "128 GB",
+  "Camera": "8 MP",
+  "Battery": "5000 mAh",
+  "Announced": "10 December 2026",
+  "Charging": "15W wired",
+  "Colors": "Ice Blue, Polar Black, Wine Red",
+  "Dimensions": "168.22 x 79.62 x 8.75 mm",
+  "Main camera": "8 MP with LED flash, 1080p video",
+  "OS": "Android 17 (Go Edition)",
+  "Price note": "Official price not announced at launch; reported around USD 130 (approx. Rs. 11,700)",
+  "Resolution": "720 x 1612 pixels",
+  "Selfie camera": "5 MP",
+  "Variants": "4GB + 128GB, 6GB + 128GB"
+ },
+ "ram": 4,
+ "storage": 128
+}
 ];

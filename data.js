@@ -28759,5 +28759,35 @@ const DEVICES = [
  },
  "ram": 4,
  "storage": 128
+},
+{
+ "id": "cubot-kingkong-12",
+ "category": "mobile",
+ "name": "CUBOT KingKong 12",
+ "brand": "CUBOT",
+ "price": 19800,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.745\" HD+ LCD 120Hz",
+  "Processor": "MediaTek Dimensity 6300",
+  "RAM": "6 GB",
+  "Storage": "128 GB",
+  "Camera": "48+2 MP",
+  "Battery": "10200 mAh",
+  "Announced": "11 December 2026",
+  "Charging": "33W wired",
+  "Colors": "Black, Burgundy, Green",
+  "Dimensions": "176.5 x 84.6 x 15.3 mm",
+  "Main camera": "48 MP PDAF + 2 MP macro + auxiliary sensor, LED flash",
+  "OS": "Android 17",
+  "Price note": "Official price not announced at launch; reported around USD 220 (approx. Rs. 19,800); India price not announced",
+  "Resolution": "720 x 1600 pixels",
+  "Selfie camera": "16 MP",
+  "Variants": "6GB + 128GB, 12GB + 256GB",
+  "Water resistance": "IP68 + IP69K, MIL-STD-810H",
+  "Weight": "374 g"
+ },
+ "ram": 6,
+ "storage": 128
 }
 ];

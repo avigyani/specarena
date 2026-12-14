@@ -99,7 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 .match-photo.wide{width:110px;height:72px}
 .hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .phone3d b,.phone3d small{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.credits{text-align:center;font-size:.68rem;color:#9aa3b8;padding:14px}
+.credits{text-align:center;font-size:.68rem;color:#5b6472;padding:14px}
 .hero-shot{flex:1 1 320px;margin:0;perspective:900px}
 .hero-shot img{width:100%;height:300px;object-fit:cover;border-radius:24px;transform:rotateY(-10deg) rotateX(3deg);box-shadow:0 34px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.16)}
 
@@ -274,7 +274,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 16px 9
 .match-devs .art-photo img{width:96px;height:84px}
 .device-photo{max-width:320px;margin:10px 0}
 .device-photo .art-photo img{width:100%;height:240px}
-.photo-credit{font-size:.68rem;color:#777;margin:4px 0 0}
+.photo-credit{font-size:.68rem;color:#595959;margin:4px 0 0}
 .photo-credit a{color:#555}
 /* Dropdowns must open on tap: never clip the menu */
 .navbar{overflow:visible}
@@ -287,3 +287,9 @@ main{padding-top:0}
 .review-card{flex-direction:column !important;align-items:stretch;cursor:pointer}
 .review-page{max-width:760px;margin-left:auto;margin-right:auto}
 .review-page p{max-width:none}
+
+/* CLS: reserve app + art space before JS render / image load */
+#app{min-height:100svh}
+.card .art{height:88px;justify-content:center}
+.match-devs .art{height:96px;justify-content:center}
+.art-photo img{aspect-ratio:82/78}

@@ -28937,5 +28937,33 @@ const DEVICES = [
  },
  "ram": 12,
  "storage": 256
+},
+{
+ "id": "redmi-pad-3",
+ "category": "tablet",
+ "name": "Redmi Pad 3",
+ "brand": "Redmi",
+ "price": 24600,
+ "specs": {
+  "Year": "2026",
+  "Display": "11\" LCD 90Hz",
+  "Processor": "MediaTek Helio G100-Ultra+",
+  "RAM": "6 GB",
+  "Storage": "128 GB",
+  "Camera": "8 MP",
+  "Battery": "10000 mAh",
+  "Announced": "18 December 2026 (China; sale same day; India launch not announced)",
+  "Charging": "18W wired (15W adapter in box)",
+  "Colors": "Silver, Pink, Grey",
+  "Main camera": "8 MP",
+  "OS": "Xiaomi HyperOS 3",
+  "Price note": "China price CNY 1,799 (approx. Rs. 24,600) for 6GB + 128GB; CNY 1,999 for 8GB + 128GB; CNY 2,499 for 8GB + 256GB; India price not announced",
+  "Resolution": "2560 x 1600 pixels",
+  "Selfie camera": "5 MP",
+  "Variants": "6GB + 128GB, 8GB + 128GB, 8GB + 256GB",
+  "Weight": "522 g"
+ },
+ "ram": 6,
+ "storage": 128
 }
 ];

@@ -28965,5 +28965,33 @@ const DEVICES = [
  },
  "ram": 6,
  "storage": 128
+},
+{
+ "id": "vivo-y32-5g",
+ "category": "mobile",
+ "name": "vivo Y32 5G",
+ "brand": "vivo",
+ "price": 28999,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.87\" LCD 120Hz",
+  "Processor": "Qualcomm Snapdragon 4 Gen 2",
+  "RAM": "4 GB",
+  "Storage": "128 GB",
+  "Camera": "50 MP",
+  "Battery": "8000 mAh",
+  "Announced": "18 December 2026 (India offline launch; global listing November 2026)",
+  "Charging": "44W wired, 7.5W reverse charging (global listing; India charging speed not disclosed by vivo)",
+  "Colors": "Sunlight Gold, Twilight Purple",
+  "Main camera": "50 MP + 2 MP auxiliary",
+  "OS": "OriginOS 6 (Android 16)",
+  "Price note": "India offline price Rs. 28,999 for 4GB + 128GB; Rs. 33,499 for 6GB + 128GB",
+  "Resolution": "1592 x 720 pixels",
+  "Selfie camera": "8 MP",
+  "Variants": "4GB + 128GB, 6GB + 128GB",
+  "Water resistance": "IP68, IP69"
+ },
+ "ram": 4,
+ "storage": 128
 }
 ];

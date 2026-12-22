@@ -28993,5 +28993,63 @@ const DEVICES = [
  },
  "ram": 4,
  "storage": 128
+},
+{
+ "id": "lava-shark-3-5g",
+ "category": "mobile",
+ "name": "Lava Shark 3 5G",
+ "brand": "Lava",
+ "price": 13999,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.75\" LCD 120Hz",
+  "Processor": "Unisoc T8200",
+  "RAM": "4 GB",
+  "Storage": "64 GB",
+  "Camera": "13 MP",
+  "Battery": "6000 mAh",
+  "Announced": "21 December 2026 (India, offline retail)",
+  "Charging": "18W wired (charger in box)",
+  "Colors": "Himalayan White, Indus Black",
+  "Main camera": "13 MP",
+  "OS": "Android 16, Neo UI, Vayu AI",
+  "Price note": "India price Rs. 13,999 for 4GB + 64GB offline; 128GB variant due January 2027, price not announced",
+  "Resolution": "1612 x 720 pixels",
+  "Selfie camera": "5 MP",
+  "Variants": "4GB + 64GB; 128GB variant due January 2027",
+  "Water resistance": "IP64, MIL-STD-810H",
+  "Weight": "207 g"
+ },
+ "ram": 4,
+ "storage": 64
+},
+{
+ "id": "honor-play-11m",
+ "category": "mobile",
+ "name": "Honor Play 11m",
+ "brand": "Honor",
+ "price": 30300,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.61\" LCD 120Hz",
+  "Processor": "Qualcomm Snapdragon 4 Gen 4",
+  "RAM": "6 GB",
+  "Storage": "128 GB",
+  "Camera": "13 MP",
+  "Battery": "7500 mAh",
+  "Announced": "21 December 2026 (China; India launch not announced)",
+  "Charging": "45W wired, wired reverse charging",
+  "Colors": "Aquamarine, Inkstone Black, Floating Gold",
+  "Main camera": "13 MP",
+  "OS": "MagicOS 10 (Android 16)",
+  "Price note": "China price CNY 2,199 (approx. Rs. 30,300) for 6GB + 128GB; India price not announced",
+  "Resolution": "1604 x 720 pixels",
+  "Selfie camera": "5 MP",
+  "Variants": "6GB/8GB/12GB RAM, 128GB/256GB storage",
+  "Water resistance": "IP64, SGS five-star durability",
+  "Weight": "205 g"
+ },
+ "ram": 6,
+ "storage": 128
 }
 ];

@@ -29138,5 +29138,62 @@ const DEVICES = [
  },
  "ram": 8,
  "storage": 128
+},
+{
+ "id": "oppo-reno-17-5g",
+ "category": "mobile",
+ "name": "Oppo Reno 17 5G",
+ "brand": "Oppo",
+ "price": 65000,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.56\" AMOLED 120Hz",
+  "Processor": "Qualcomm Snapdragon 7 Gen 4",
+  "RAM": "8 GB",
+  "Storage": "256 GB",
+  "Camera": "50+50+50 MP",
+  "Battery": "8000 mAh",
+  "Announced": "23 December 2026 (Indonesia/global; India launch not announced)",
+  "Charging": "80W wired",
+  "Colors": "Cozy Brown, Wonder Blue",
+  "Main camera": "50 MP f/1.8 OIS + 50 MP telephoto f/2.8 + 50 MP ultrawide f/2.0",
+  "OS": "ColorOS 17 (Android 17)",
+  "Price note": "Indonesia launch price IDR 12,999,000 (approx. Rs. 65,000) for 8GB + 256GB; IDR 15,999,000 for 12GB + 512GB; India price not announced",
+  "Resolution": "2624 x 1208 pixels",
+  "Selfie camera": "50 MP",
+  "Variants": "8GB + 256GB, 12GB + 512GB",
+  "Weight": "206 g"
+ },
+ "ram": 8,
+ "storage": 256
+},
+{
+ "id": "oppo-reno-17-f-5g",
+ "category": "mobile",
+ "name": "Oppo Reno 17 F 5G",
+ "brand": "Oppo",
+ "price": 45000,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.57\" AMOLED 120Hz",
+  "Processor": "MediaTek Dimensity 7360 Max",
+  "RAM": "8 GB",
+  "Storage": "128 GB",
+  "Camera": "50+50+8 MP",
+  "Battery": "7000 mAh",
+  "Announced": "23 December 2026 (Indonesia; India launch not announced)",
+  "Charging": "80W wired",
+  "Colors": "Cozy Brown, Moonlight White, Wonder Blue",
+  "Main camera": "50 MP f/1.8 OIS + 50 MP periscope telephoto f/2.8 (3.5x) + 8 MP ultrawide f/2.2",
+  "OS": "ColorOS 17 (Android 17)",
+  "Price note": "Indonesia launch price IDR 8,999,000 (approx. Rs. 45,000) for 8GB + 128GB; IDR 9,999,000 for 8GB + 256GB; regular IDR 9,499,000 / 10,999,000; India price not announced",
+  "Resolution": "2372 x 1080 pixels",
+  "Selfie camera": "50 MP",
+  "Variants": "8GB + 128GB, 8GB + 256GB, microSD expandable",
+  "Water resistance": "IP69K",
+  "Weight": "196 g"
+ },
+ "ram": 8,
+ "storage": 128
 }
 ];

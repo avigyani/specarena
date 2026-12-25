@@ -29195,5 +29195,34 @@ const DEVICES = [
  },
  "ram": 8,
  "storage": 128
+},
+{
+ "id": "oppo-a7-ultra",
+ "category": "mobile",
+ "name": "Oppo A7 Ultra",
+ "brand": "Oppo",
+ "price": 43000,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.78\" AMOLED 120Hz",
+  "Processor": "MediaTek Dimensity 7400 Max",
+  "RAM": "6 GB",
+  "Storage": "256 GB",
+  "Camera": "50+2 MP",
+  "Battery": "12000 mAh",
+  "Announced": "24 December 2026 (China; sale 26 December 2026; India launch not announced)",
+  "Charging": "80W wired, 27W reverse wired",
+  "Colors": "Snow White, Glowing Red, Sand Moon Grey",
+  "Main camera": "50 MP f/1.8 OIS + 2 MP portrait/macro",
+  "OS": "ColorOS 17 (Android 17)",
+  "Price note": "China price CNY 3,099 (approx. Rs. 43,000) for 6GB + 256GB; CNY 3,299 for 8GB + 256GB; CNY 3,599 for 12GB + 256GB; CNY 3,799 for 8GB + 512GB; CNY 3,999 for 12GB + 512GB; first-sale discounts/subsidy in China; India price not announced",
+  "Resolution": "2772 x 1272 pixels",
+  "Selfie camera": "50 MP",
+  "Variants": "6GB + 256GB, 8GB + 256GB, 12GB + 256GB, 8GB + 512GB, 12GB + 512GB",
+  "Water resistance": "IP66 + IP68 + IP69 + IP69K",
+  "Weight": "228 g"
+ },
+ "ram": 6,
+ "storage": 256
 }
 ];

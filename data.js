@@ -29224,5 +29224,34 @@ const DEVICES = [
  },
  "ram": 6,
  "storage": 256
+},
+{
+ "id": "honor-tablet-x10-note",
+ "category": "tablet",
+ "name": "Honor Tablet X10 Note",
+ "brand": "Honor",
+ "price": 26000,
+ "specs": {
+  "Year": "2026",
+  "Display": "7.5\" LTPS LCD 120Hz",
+  "Processor": "Qualcomm Snapdragon 4 Gen 4",
+  "RAM": "6 GB",
+  "Storage": "128 GB",
+  "Camera": "50 MP",
+  "Battery": "9000 mAh",
+  "Announced": "25 December 2026 (China pre-orders; sale 30 December 2026; India launch not announced)",
+  "Charging": "45W wired",
+  "Colors": "Obsidian Black, Moon Shadow White, Auspicious Red",
+  "Main camera": "50 MP rear camera",
+  "OS": "MagicOS 11",
+  "Price note": "China price CNY 1,899 (approx. Rs. 26,000) for 6GB + 128GB; CNY 2,099 for 6GB + 256GB; CNY 2,399 for 8GB + 256GB; CNY 2,799 for 8GB + 512GB; China subsidy from CNY 1,614.15; India price not announced",
+  "Resolution": "1920 x 1080 pixels",
+  "Selfie camera": "5 MP",
+  "Variants": "6GB + 128GB, 6GB + 256GB, 8GB + 256GB, 8GB + 512GB, expandable storage",
+  "Water resistance": "IP66 + IP68 + IP69 + IP69K",
+  "Weight": "278 g"
+ },
+ "ram": 6,
+ "storage": 128
 }
 ];

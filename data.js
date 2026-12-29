@@ -29253,5 +29253,34 @@ const DEVICES = [
  },
  "ram": 6,
  "storage": 128
+},
+{
+ "id": "nothing-phone-4c",
+ "category": "mobile",
+ "name": "Nothing Phone (4c)",
+ "brand": "Nothing",
+ "price": 23999,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.67\" LCD 120Hz",
+  "Processor": "MediaTek Dimensity 6300",
+  "RAM": "4 GB",
+  "Storage": "128 GB",
+  "Camera": "50 MP",
+  "Battery": "5200 mAh",
+  "Announced": "28 December 2026 (India launch; sale 8 January 2027)",
+  "Charging": "18W wired, 7.5W reverse wired charging, no charger in box",
+  "Colors": "Black, White, Blue",
+  "Main camera": "50 MP (f/1.8, autofocus) + 5 MP ultrawide (115-degree field of view)",
+  "OS": "Nothing OS (Android 16)",
+  "Price note": "India price Rs. 23,999 for 4GB + 128GB; Rs. 21,999 effective with Rs. 2,000 bank offer; sale 8 January 2027 via Flipkart, Croma, Reliance Digital, Vijay Sales",
+  "Resolution": "720 x 1600 pixels",
+  "Selfie camera": "8 MP",
+  "Variants": "4GB + 128GB, microSD expansion up to 2TB",
+  "Water resistance": "IP52 (official specifications; some launch reports say IP54)",
+  "Weight": "186 g"
+ },
+ "ram": 4,
+ "storage": 128
 }
 ];

@@ -29282,5 +29282,34 @@ const DEVICES = [
  },
  "ram": 4,
  "storage": 128
+},
+{
+ "id": "honor-x6f",
+ "category": "mobile",
+ "name": "Honor X6f",
+ "brand": "Honor",
+ "price": 18500,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.9\" LCD 120Hz + 2\" rear touchscreen",
+  "Processor": "Unisoc T7250 (retailer listing; some reports say MediaTek Helio G81 Ultra)",
+  "RAM": "6 GB",
+  "Storage": "128 GB",
+  "Camera": "50 MP",
+  "Battery": "7000 mAh",
+  "Announced": "29 December 2026 (Kazakhstan; India launch not announced)",
+  "Charging": "45W wired",
+  "Colors": "Orange, Gray, Black",
+  "Main camera": "50 MP (f/1.8)",
+  "OS": "Android 16",
+  "Price note": "Kazakhstan price KZT 89,990 (about $198, approx. Rs. 18,500 converted) for 6GB + 128GB; KZT 129,990 (about $286) for 8GB + 128GB; India price not announced",
+  "Resolution": "720 x 1600 pixels",
+  "Selfie camera": "5 MP",
+  "Variants": "6GB + 128GB, 8GB + 128GB",
+  "Water resistance": "IP64",
+  "Weight": "219.3 g (retailer listing; some reports say 189 g)"
+ },
+ "ram": 6,
+ "storage": 128
 }
 ];

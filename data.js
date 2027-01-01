@@ -29395,5 +29395,34 @@ const DEVICES = [
  },
  "ram": 6,
  "storage": 128
+},
+{
+ "id": "oppo-a7c",
+ "category": "mobile",
+ "name": "Oppo A7c",
+ "brand": "Oppo",
+ "price": 20200,
+ "specs": {
+  "Year": "2026",
+  "Display": "6.75\" HD+ LCD 120Hz",
+  "Processor": "Unisoc T7250",
+  "RAM": "4 GB",
+  "Storage": "64 GB",
+  "Camera": "13 MP",
+  "Battery": "7000 mAh",
+  "Announced": "31 December 2026 (Egypt; India launch not announced)",
+  "Charging": "15W wired, 5W USB OTG reverse charging",
+  "Colors": "Feather White, Rock Grey",
+  "Main camera": "13 MP (f/2.2, autofocus)",
+  "OS": "Android (version not disclosed in launch reports)",
+  "Price note": "Egypt retailer price EGP 11,500 (about $215, approx. Rs. 20,200 converted) for 4GB + 64GB; EGP 13,590 (about $254) for 4GB + 128GB; India price not announced",
+  "Resolution": "1570 x 720 pixels",
+  "Selfie camera": "5 MP",
+  "Variants": "4GB + 64GB, 4GB + 128GB, memory card expansion",
+  "Water resistance": "IP64",
+  "Weight": "215 g"
+ },
+ "ram": 4,
+ "storage": 64
 }
 ];
